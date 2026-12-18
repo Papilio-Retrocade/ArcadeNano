@@ -138,7 +138,8 @@ always @(posedge clk) begin
 end
 
 // ---- display: two stage pipeline, aligned to cx by looking 3 pixels ahead
-wire [10:0] cxa  = cx + 11'd3;
+localparam DLY = 3;          // extra latency of the inferred line buffer BSRAM (measured on hardware)
+wire [10:0] cxa  = cx + 11'd3 + DLY;
 wire [10:0] xin  = cxa - xoff;
 wire        in_x = (cxa >= xoff) && (xin < w2);
 wire [9:0]  y_rel = cy - yoff;
@@ -146,12 +147,15 @@ wire        in_y = (cy >= yoff) && (cy < yoff + h2);
 wire        half = y_rel[1];                    // (y_rel>>1)[0]
 
 reg        inimg_d, sel_d, inimg_d2, sel_d2;
+reg [DLY-1:0] inimg_x, sel_x;
 always @(posedge clk) begin
   lb_raddr <= { half, xin[9:2] };         // word = pixel>>1 = xin>>2 (2x scale)
   inimg_d  <= in_x && in_y;
   sel_d    <= xin[1];                           // second pixel of the word
-  inimg_d2 <= inimg_d;
-  sel_d2   <= sel_d;
+  inimg_x  <= { inimg_x[DLY-2:0], inimg_d };
+  sel_x    <= { sel_x[DLY-2:0], sel_d };
+  inimg_d2 <= inimg_x[DLY-1];
+  sel_d2   <= sel_x[DLY-1];
 end
 
 wire [7:0] pix = sel_d2 ? lb_q[15:8] : lb_q[7:0];

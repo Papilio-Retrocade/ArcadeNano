@@ -36,3 +36,23 @@ Timing not known yet (three T80 on one 18.4 MHz clock are far easier than Pac-Ma
 Wrapper top (clocks 18.432 MHz via PLL, SDRAM controller, Companion link, ioctl index demux 0/1/254 from `.rom` on SD),
 input mapping (2 players), scandoubler/rotation to 576p HDMI via SDRAM buffer, DIP XML, pin file/SDC (copy from games/pacman),
 build, flash, OBS check.
+
+## Wrapper bring-up (Dec 18 2026) - no Galaga ROMs on the bench yet
+Source: `games/galaga/` (top.sv, gal_fb.sv SDRAM frame buffer, gal_video.sv capture + scan-out, rom_loader.sv, sysctrl_galaga.v, galaga.xml).
+Build: 56% logic, 41/46 BSRAM (90%), Fmax pixel 95 / SDRAM 109 / core 27 MHz against 34.8 / 87 / 18.41.
+
+Verified on the board (SRAM load, WiFi log + OBS):
+- Companion link, SD card ready, menu from the core (`Galaga`, Load ROM, Reset, Screen, Video source, DIP switches).
+- SDRAM frame buffer end to end: OSD "Video source: Test pattern" shows the pattern at 576x448 (2x) centred in 768x576;
+  "Screen: Rotated" turns it 90 degrees clockwise (448x576). Images in `docs/img/`.
+- Core runs without ROM (uninitialised tiles on screen).
+Not verified: ROM loading (needs galaga.zip + namco51/54 zips -> .rom), game play, sound, inputs, DIP effect.
+
+Lessons:
+1. Core PLL VCO: 1107 MHz did not lock (Companion "FPGA not ready", everything in reset). 810 MHz (27*30/1, /2, /22 = 18.409 MHz) works. Keep VCO <= ~960 MHz.
+2. A bitstream that holds the FPGA in reset leaves Companion waiting; on v2.2.9 the board then drops off WiFi after ~10 s and only a power cycle recovers it
+   (USB serial open only resets the ESP32; `enter_bootloader` over USB wants to clear OTA metadata, do not allow that casually).
+3. Inferred BSRAM read (`always @(posedge clk) q <= mem[addr]` plus registered address) adds about 3 clocks beyond the model; line-buffer flags must be delayed to match (DLY=3 in gal_scan).
+   Symptom: garbage in the first source pixels of each row, last column cut.
+4. Edge columns of the test pattern (x=0 / x=287, y=0) still show occasional dropped pixels in rotated mode: check write lane/dqm and capture of the last pixel.
+5. In the OSD, `board_osd` "right" does not change a list; "select" cycles it and sends the value. The OSD remembers the selected row between show/hide.
