@@ -124,6 +124,12 @@ reg [15:0] dq_out;
 reg        dq_oe;
 assign sd_dq = dq_oe ? dq_out : 16'hzzzz;
 
+// read data sampling: the SDRAM data is captured on the NEGATIVE edge of clk_sdram, half a clock before the
+// positive edge it is nominally used at (found on hardware with a word-varying test pattern; sampling at the
+// positive edge corrupts neighbouring words of a burst).
+reg [15:0] dq_n;
+always @(negedge clk_sdram) dq_n <= sd_dq;
+
 localparam S_INIT = 0, S_IDLE = 1, S_WR = 2, S_RD = 3, S_REF = 4, S_INIT2 = 5;
 reg [2:0]  state;
 reg [3:0]  step;
@@ -168,7 +174,7 @@ always @(posedge clk_sdram or posedge reset) begin
         case (initstep)
           5'd3: begin cmd <= CMD_REF; end
           5'd10: begin cmd <= CMD_REF; end
-          5'd17: begin cmd <= CMD_MRS; sd_ba <= 2'b00; sd_addr <= 13'b000_1_00_010_0_000; end  // CL2, burst 1, single write
+          5'd17: begin cmd <= CMD_MRS; sd_ba <= 2'b00; sd_addr <= 13'b000_1_00_010_0_011; end  // CL2, read burst 8, single write
           5'd21: begin state <= S_IDLE; refresh_due <= 1'b0; sd_dqm <= 2'b00; end
           default: ;
         endcase
@@ -203,14 +209,14 @@ always @(posedge clk_sdram or posedge reset) begin
             sd_dqm <= fifo_q[8] ? 2'b01 : 2'b10;                // lane 0 -> low byte (dqm[0] low enables)
           end
           4'd3: begin dq_oe <= 1'b0; sd_dqm <= 2'b00; end
-          4'd5: begin rptr <= rptr + 9'd1; rptr_g <= bin2gray(rptr + 9'd1); state <= S_IDLE; end
+          4'd7: begin rptr <= rptr + 9'd1; rptr_g <= bin2gray(rptr + 9'd1); state <= S_IDLE; end
           default: ;
         endcase
       end
 
-      // ---- row fetch: f_words words, one every 6 clocks ----
+      // ---- row fetch: bursts of 8 words (aligned), 14 clocks per burst ----
       S_RD: begin
-        step <= (step == RD_CAP) ? 4'd0 : step + 4'd1;
+        step <= (step == 4'd13) ? 4'd0 : step + 4'd1;
         case (step)
           4'd0: begin
             cmd <= CMD_ACT;
@@ -220,17 +226,17 @@ always @(posedge clk_sdram or posedge reset) begin
           end
           4'd2: begin
             cmd <= CMD_RD;
-            sd_addr <= { 2'b00, 1'b1, 1'b0, cur_wa[8:0] };
-          end
-          RD_CAP: begin   // CL2: data on the bus now
-            lb_wdata <= sd_dq;
-            lb_waddr <= { f_half, fcnt[7:0] };
-            lb_we <= 1'b1;
-            fcnt <= fcnt + 9'd1;
-            if (fcnt + 9'd1 >= f_words) state <= S_IDLE;
+            sd_addr <= { 2'b00, 1'b1, 1'b0, cur_wa[8:0] };   // auto precharge, burst start (8 word aligned)
           end
           default: ;
         endcase
+        if (step >= 4'd6 && step <= 4'd13) begin
+          lb_wdata <= dq_n;
+          lb_waddr <= { f_half, fcnt[7:0] };
+          lb_we <= 1'b1;
+          fcnt <= fcnt + 9'd1;
+          if (step == 4'd13 && fcnt + 9'd1 >= f_words) state <= S_IDLE;
+        end
       end
 
       S_REF: begin

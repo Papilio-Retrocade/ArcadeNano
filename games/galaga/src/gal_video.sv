@@ -24,6 +24,9 @@ module gal_capture (
   input             wr_full
 );
 
+reg drop_seen;   // sticky: a game pixel arrived while the FIFO was full (shown as magenta corner in test pattern)
+
+
 reg [8:0] x, y;
 reg       hb_d;
 
@@ -49,7 +52,7 @@ function [7:0] pat_color(input [8:0] px, input [8:0] py);
     else if (py >= 9'd64 && py < 9'd80)    pat_color = px[0] ? 8'hFF : 8'h00;   // 1 px columns
     else if (py >= 9'd80 && py < 9'd96)    pat_color = py[0] ? 8'hFF : 8'h00;   // alternate rows
     else if (py >= 9'd96 && py < 9'd112)   pat_color = px[1] ? 8'h1F : 8'h00;   // 2 px columns, cyan-ish
-    else if (py >= 9'd112 && py < 9'd128)  pat_color = (px[0]^py[0]) ? 8'hFF : 8'h00; // checker 1 px
+    else if (py >= 9'd112 && py < 9'd128)  pat_color = (px[1:0]==2'd0) ? 8'h00 : (px[1:0]==2'd1) ? 8'h49 : (px[1:0]==2'd2) ? 8'hB6 : 8'hFF; // order test gray ramp
     else if (px[5] ^ py[5])                  pat_color = {px[7:5], py[7:5], 2'b01};
     else                                     pat_color = 8'b001_001_01;
   end
@@ -63,7 +66,9 @@ always @(posedge clk) begin
     // one pixel every 8 clocks (2.3 Mpixel/s at 18.45 MHz)
     tdiv <= tdiv + 3'd1;
     if (tdiv == 3'd0 && !wr_full) begin
-      px_v <= 1'b1; px_x <= tx; px_y <= ty; px_c <= pat_color(tx, ty);
+      px_v <= 1'b1; px_x <= tx; px_y <= ty; px_c <= (tx < 9'd32 && ty < 9'd32 && drop_seen) ? 8'hE3 :
+                       (ty >= 9'd40 && ty < 9'd48 && tx >= 9'd16 && tx < 9'd272) ? (drop_cnt[4'd15 - tx[7:4]] ? 8'hFF : 8'h24) :
+                       pat_color(tx, ty);
       if (tx == 9'd287) begin
         tx <= 9'd0;
         ty <= (ty == 9'd223) ? 9'd0 : ty + 9'd1;
@@ -81,6 +86,18 @@ always @(posedge clk) begin
       end
       x <= x + 9'd1;
     end
+  end
+end
+
+// per-frame drop flag: drop_cur collects drops in the running frame, drop_seen holds the last full frame
+// (frozen while the test pattern is selected, so it can be read there)
+reg [15:0] drop_cur, drop_cnt; reg vb_d;
+always @(posedge clk) begin
+  if (reset) begin drop_seen <= 1'b0; drop_cur <= 16'd0; drop_cnt <= 16'd0; vb_d <= 1'b0; end
+  else if (!pat) begin
+    if (wr_en && wr_full && drop_cur != 16'hFFFF) drop_cur <= drop_cur + 16'd1;
+    vb_d <= vblank;
+    if (vblank && !vb_d) begin drop_seen <= (drop_cur != 16'd0); drop_cnt <= drop_cur; drop_cur <= 16'd0; end
   end
 end
 
@@ -151,15 +168,16 @@ wire        in_y = (cy >= yoff) && (cy < yoff + h2);
 wire        half = y_rel[1];                    // (y_rel>>1)[0]
 
 reg        inimg_d, sel_d, inimg_d2, sel_d2;
-reg [DLY-1:0] inimg_x, sel_x;
+reg [DLY-1:0] inimg_x;
+reg [DLY:0]   sel_x;      // one stage longer than inimg_x: the pixel select must line up with the word data
 always @(posedge clk) begin
   lb_raddr <= { half, xin[9:2] };         // word = pixel>>1 = xin>>2 (2x scale)
   inimg_d  <= in_x && in_y;
   sel_d    <= xin[1];                           // second pixel of the word
   inimg_x  <= { inimg_x[DLY-2:0], inimg_d };
-  sel_x    <= { sel_x[DLY-2:0], sel_d };
+  sel_x    <= { sel_x[DLY-1:0], sel_d };
   inimg_d2 <= inimg_x[DLY-1];
-  sel_d2   <= sel_x[DLY-1];
+  sel_d2   <= sel_x[DLY];
 end
 
 wire [7:0] pix = sel_d2 ? lb_q[15:8] : lb_q[7:0];

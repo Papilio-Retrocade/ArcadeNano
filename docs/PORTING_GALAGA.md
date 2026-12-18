@@ -72,3 +72,16 @@ Still open: sound and USB pad/keyboard on hardware, DIP changes, the vertical po
 The test pattern now has 1-px column, alternate-row, 2-px column and 1-px checker bands. OBS shows them crisp (white/black, no ghosting), so the SDRAM frame buffer, 2x scan-out and HDMI serializer preserve single-pixel detail. Galaga attract mode zoomed in shows clean 2x2 blocks too (`docs/img/galaga-attract-rotated-build6.png`).
 
 Pitfall: upload ROMs to `/rom-load` with a raw body (`curl --data-binary @galaga.rom`), not `curl -F` (multipart headers end up inside the file, the core then shows tile garbage and never animates).
+
+## Vertical lines through text and sprites: three causes, all in the frame buffer path
+
+The real game picture showed 1-pixel dark lines through glyph strokes, fixed to the *display* columns (they stayed vertical when the picture was rotated). The test patterns (all word-periodic) had missed every one of these:
+
+1. **Pixel select one clock early** (`gal_scan`): within every 4 display columns the 16-bit word's two pixels came out lo, hi, hi, lo instead of lo, lo, hi, hi. Fix: `sel_x` one stage longer than `inimg_x`. Found with a gray ramp (00,49,B6,FF) whose words differ.
+2. **FIFO overflow**: single-word row fetch cost 7 clocks/word (1008 clocks per row), the 6.1 Mpixel/s game stream overflowed the 256-entry write FIFO (23,476 dropped pixels per frame, read back from a bit display in the test pattern). Fix: MRS burst length 8 (writes stay single via A9), row fetch as aligned 8-word bursts (14 clocks per 8 words). Drops fell to ~2.5k per frame.
+3. **Read data sampling**: bursts back to back exposed a marginal capture edge at 87 MHz (single reads hid it because the bus floated between words). Data is now captured on the **negative** clock edge (`dq_n`), the only phase with a perfectly regular ramp out of four tried (pos, neg+0.5, pos+1, neg-0.5).
+
+Open: about 2.5k pixel drops per frame remain (counter shows as bits under the red block in the test pattern); write cost is 8 clocks per pixel (could merge adjacent pixels into one word write in unrotated mode).
+
+Pac-Man (harbaum base) had its own cause: `video.v` drew odd rows at half brightness (scanline effect) — removed.
+Pitfall: upload ROMs with `curl --data-binary`, not `-F`.
