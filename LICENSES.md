@@ -1,0 +1,10 @@
+# Licences (check each core's file headers before adding it)
+
+| Component | Source | Licence found | Notes |
+|---|---|---|---|
+| Pac-Man hardware model | MiSTer-devel/Arcade-Pacman_MiSTer `rtl/pacman*.vhd` (MikeJ) | BSD-style: keep notice, also for synthesised form, no endorsement | GitHub shows no repo licence; headers only |
+| hiscore.v | same repo | GPL-3.0 (Steremberg/Gregory) | copyleft applies to builds including it |
+| T80, sn76489 | same repo `rtl/cpu`, `rtl/sn76489` | to copy from each file's notice | TODO |
+| harbaum Pacman-TangNano9k | harbaum/Pacman-TangNano9k | GPL-3.0 | |
+
+Rule: no ROMs ship. Cores with non-commercial or educational-only terms (darfpga, Donkey Kong) are download-only and kept out of official release assets.
