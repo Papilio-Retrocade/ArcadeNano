@@ -96,29 +96,22 @@ module  ram_2EH7M
 	output [8:0]O_DB
 );
 
-dpram #(8,6) ram_256_6
-(
-	.clock_a(I_CLKA),
-	.address_a(I_ADDRA),
-	.data_a(I_DA),
-	.enable_a(I_CEA),	
-	.wren_a(I_WEA),
-	.q_a(O_DA),
+// plain single-port RAMs with write-first output (the Altera dpram used NEW_DATA)
+reg [5:0] mem256 [0:255];
+reg [5:0] q256;
+always @(posedge I_CLKA) if (I_CEA) begin
+	if (I_WEA) mem256[I_ADDRA] <= I_DA;
+	q256 <= I_WEA ? I_DA : mem256[I_ADDRA];
+end
+assign O_DA = q256;
 
-	.clock_b(I_CLKA)
-);
-
-dpram #(6,9) ram_64_9
-(
-	.clock_a(I_CLKB),
-	.address_a(I_ADDRB),
-	.data_a(I_DB),
-	.enable_a(I_CEB),
-	.wren_a(I_WEB),
-	.q_a(O_DB),
-
-	.clock_b(I_CLKB)
-);
+reg [8:0] mem64 [0:63];
+reg [8:0] q64;
+always @(posedge I_CLKB) if (I_CEB) begin
+	if (I_WEB) mem64[I_ADDRB] <= I_DB;
+	q64 <= I_WEB ? I_DB : mem64[I_ADDRB];
+end
+assign O_DB = q64;
 
 endmodule
 

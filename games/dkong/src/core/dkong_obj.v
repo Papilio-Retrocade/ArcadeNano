@@ -80,6 +80,9 @@ logic_74xx139 U_5F2(
 
 reg    [3:0]W_5F2_Q;
 always@(negedge CLK_24M) W_5F2_Q <= W_5F2_QB;
+// single-clock conversion: a rising edge of a derived clock becomes an enable on the same falling edge of CLK_24M
+wire en_5F2_0 = W_5F2_QB[0] & ~W_5F2_Q[0];
+wire en_5F2_2 = W_5F2_QB[2] & ~W_5F2_Q[2];
 
 //----------  FLIP ----------------------------------------------------
 wire   W_FLIP_1  = ~I_FLIPn ^ flip_screen;            // INV
@@ -120,7 +123,9 @@ always@(posedge CLK_24M) if (CLK_12M) W_7H <= ~(W_78P_Q[7]&W_78P_Q[6]&W_78P_Q[5]
 
 reg    [7:0]W_5L_Q;
 reg    CLK_4L;
-always@(negedge CLK_24M) CLK_4L = ~(I_H_CNT[0]&(~I_H_CNT[1]));
+wire CLK_4L_n = ~(I_H_CNT[0]&(~I_H_CNT[1]));
+always@(negedge CLK_24M) CLK_4L <= CLK_4L_n;
+wire en_4L = CLK_4L_n & ~CLK_4L;
 
 wire   W_6L = ~(W_5L_Q[6]|W_5L_Q[7]);
 wire   W_3P = ~(I_H_CNT[2]&I_H_CNT[3]&I_H_CNT[4]&I_H_CNT[5]&I_H_CNT[6]&I_H_CNT[7]&I_H_CNT[8] & W_6L);
@@ -129,10 +134,10 @@ wire   W_3P = ~(I_H_CNT[2]&I_H_CNT[3]&I_H_CNT[4]&I_H_CNT[5]&I_H_CNT[6]&I_H_CNT[7
 
 reg    W_4L_Q;
 wire   RST_4L = ~I_H_CNT[9];
-always@(posedge CLK_4L or negedge RST_4L)
+always@(negedge CLK_24M)
 begin
-   if(RST_4L == 0) W_4L_Q <= 1'b0;
-   else            W_4L_Q <= ~(W_7H&W_3P);
+   if(RST_4L == 0)  W_4L_Q <= 1'b0;
+   else if (en_4L)  W_4L_Q <= ~(W_7H&W_3P);
 end
 
 wire   CLK_5L = ~(CLK_12M&(~I_H_CNT[9])&W_4L_Q&W_6L);
@@ -168,10 +173,10 @@ wire   [8:0]W_78J_Q = W_78J_A + W_78J_B;
 wire   [7:0]W_8H_D = W_78J_Q[7:0];
 
 reg    [7:0]W_8H_Q;
-always@(posedge W_5F2_Q[0]) W_8H_Q <= W_8H_D;
+always@(negedge CLK_24M) if (en_5F2_0) W_8H_Q <= W_8H_D;
 
 reg    [7:0]W_6J_Q;
-always@(posedge W_5F2_Q[2]) W_6J_Q <= W_HD[7:0];
+always@(negedge CLK_24M) if (en_5F2_2) W_6J_Q <= W_HD[7:0];
 
 wire   [7:0]W_6K_D = !I_PESTPLCE ? 
 	{W_6J_Q[7],I_CMPBLKn,~I_H_CNT[9],~(I_H_CNT[9]|W_FLIP_2),W_6J_Q[3:0]} :
@@ -188,13 +193,12 @@ assign O_L_CMPBLKn = W_6K_Q[6];
 
 wire   W_8N_Q;
 
-logic_74xx109 U_8N(
-	.CLK(W_5F2_Q[0]),
-	.RST(I_H_CNT[9]),
-	.I_J(~W_RAM_7M_DOBn[0]),
-	.I_K(1'b1),
-	.O_Q(W_8N_Q)
-	);
+reg W_8N_r;
+always@(negedge CLK_24M) begin
+	if (I_H_CNT[9] == 1'b0) W_8N_r <= 1'b0;
+	else if (en_5F2_0 & ~W_RAM_7M_DOBn[0]) W_8N_r <= 1'b1;
+end
+assign W_8N_Q = W_8N_r;
 
 wire   W_6F = ~(W_8H_Q[4]&W_8H_Q[5]&W_8H_Q[6]&W_8H_Q[7]);
 wire   W_5J = W_8N_Q|W_6F;
@@ -266,8 +270,10 @@ assign W_8B_Y = W_6K_Q[7] ? W_8B_B:W_8B_A;
 
 //------  PARTS 3E & 4E  -----------------------------------------
 reg    CLK_3E;
+wire   CLK_3E_n = ~(~(I_H_CNT[0]&W_6K_Q[5])& CLK_12M);
 always@(negedge CLK_24M)
-   CLK_3E <= ~(~(I_H_CNT[0]&W_6K_Q[5])& CLK_12M);
+   CLK_3E <= CLK_3E_n;
+wire   en_3E = CLK_3E_n & ~CLK_3E;
 //wire CLK_3E = ~(~(I_H_CNT[0]&W_6K_Q[5])& CLK_12M);
 
 wire   [7:0]W_3E_LD_DI = W_78K_Q[7:0];
@@ -275,7 +281,7 @@ wire   [7:0]W_3E_LD_DI = W_78K_Q[7:0];
 wire   W_3E_RST = W_5F1_Q[3]|W_6K_Q[5];
 wire   W_3E_LD  = W_5F1_Q[1];
 reg    [7:0]W_3E_Q;
-always@(posedge CLK_3E)
+always@(negedge CLK_24M) if (en_3E)
 begin
    if(W_3E_LD == 1'b0) 
       W_3E_Q <= W_3E_LD_DI;
