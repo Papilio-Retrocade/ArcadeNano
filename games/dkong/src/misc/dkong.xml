@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Donkey Kong on the Papilio Retrocade -->
+<config name="Donkey Kong" version="0">
+  <actions>
+    <action name="init">
+      <load file="dkong.ini"/>
+    </action>
+    <action name="ready">
+    </action>
+    <action name="save">
+      <save file="dkong.ini"/>
+    </action>
+    <action name="reset">
+      <set id="R" value="1"/>
+      <delay ms="10"/>
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset_hide">
+      <link action="reset"/>
+      <hide/>
+    </action>
+  </actions>
+
+  <menu label="Donkey Kong">
+    <fileselector label="Load ROM:" ext="rom" index="0"/>
+    <button label="Reset" action="reset_hide"/>
+    <list label="Screen:" id="O" default="1">
+      <listentry label="Sideways (as core)" value="0"/>
+      <listentry label="Upright (rotated)" value="1"/>
+    </list>
+    <list label="Video source:" id="P" default="0">
+      <listentry label="Game" value="0"/>
+      <listentry label="Test pattern" value="1"/>
+    </list>
+    <menu label="DIP switches">
+      <list label="Lives:" id="L" default="0">
+        <listentry label="3" value="0"/>
+        <listentry label="4" value="1"/>
+        <listentry label="5" value="2"/>
+        <listentry label="6" value="3"/>
+      </list>
+      <list label="Bonus life:" id="B" default="0">
+        <listentry label="7000" value="0"/>
+        <listentry label="10000" value="1"/>
+        <listentry label="15000" value="2"/>
+        <listentry label="20000" value="3"/>
+      </list>
+      <list label="Coinage:" id="C" default="0">
+        <listentry label="1 coin 1 play" value="0"/>
+        <listentry label="2 coins 1 play" value="1"/>
+        <listentry label="1 coin 2 plays" value="2"/>
+        <listentry label="3 coins 1 play" value="3"/>
+        <listentry label="1 coin 3 plays" value="4"/>
+        <listentry label="4 coins 1 play" value="5"/>
+        <listentry label="1 coin 4 plays" value="6"/>
+        <listentry label="5 coins 1 play" value="7"/>
+      </list>
+      <list label="Cabinet:" id="U" default="1">
+        <listentry label="Cocktail" value="0"/>
+        <listentry label="Upright" value="1"/>
+      </list>
+    </menu>
+    <button label="Save settings" action="save"/>
+  </menu>
+</config>
