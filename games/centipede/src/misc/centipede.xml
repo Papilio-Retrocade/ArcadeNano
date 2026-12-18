@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Centipede on the Papilio Retrocade -->
+<config name="Centipede" version="0">
+  <actions>
+    <action name="init">
+      <load file="centipede.ini"/>
+    </action>
+    <action name="ready">
+    </action>
+    <action name="save">
+      <save file="centipede.ini"/>
+    </action>
+    <action name="reset">
+      <set id="R" value="1"/>
+      <delay ms="10"/>
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset_hide">
+      <link action="reset"/>
+      <hide/>
+    </action>
+  </actions>
+
+  <menu label="Centipede">
+    <fileselector label="Load ROM:" ext="rom" index="0"/>
+    <button label="Reset" action="reset_hide"/>
+    <list label="Screen:" id="O" default="1">
+      <listentry label="Sideways (as core)" value="0"/>
+      <listentry label="Upright (rotated)" value="1"/>
+    </list>
+    <list label="Video source:" id="P" default="0">
+      <listentry label="Game" value="0"/>
+      <listentry label="Test pattern" value="1"/>
+    </list>
+    <list label="Trackball speed:" id="S" default="0">
+      <listentry label="100%" value="0"/>
+      <listentry label="200%" value="1"/>
+      <listentry label="400%" value="2"/>
+      <listentry label="25%" value="3"/>
+      <listentry label="50%" value="4"/>
+    </list>
+    <menu label="DIP switches">
+      <list label="Lives:" id="L" default="1">
+        <listentry label="2" value="0"/>
+        <listentry label="3" value="1"/>
+        <listentry label="4" value="2"/>
+        <listentry label="5" value="3"/>
+      </list>
+      <list label="Bonus life:" id="B" default="1">
+        <listentry label="10000" value="0"/>
+        <listentry label="12000" value="1"/>
+        <listentry label="15000" value="2"/>
+        <listentry label="20000" value="3"/>
+      </list>
+      <list label="Difficulty:" id="D" default="1">
+        <listentry label="Hard" value="0"/>
+        <listentry label="Easy" value="1"/>
+      </list>
+      <list label="Coinage:" id="C" default="2">
+        <listentry label="Free play" value="0"/>
+        <listentry label="1 coin 2 credits" value="1"/>
+        <listentry label="1 coin 1 credit" value="2"/>
+        <listentry label="2 coins 1 credit" value="3"/>
+      </list>
+      <list label="Language:" id="G" default="0">
+        <listentry label="English" value="0"/>
+        <listentry label="German" value="1"/>
+        <listentry label="French" value="2"/>
+        <listentry label="Spanish" value="3"/>
+      </list>
+      <list label="Game time:" id="T" default="0">
+        <listentry label="Untimed" value="0"/>
+        <listentry label="1 min" value="1"/>
+        <listentry label="2 min" value="2"/>
+        <listentry label="3 min" value="3"/>
+        <listentry label="4 min" value="4"/>
+        <listentry label="5 min" value="5"/>
+        <listentry label="6 min" value="6"/>
+        <listentry label="7 min" value="7"/>
+      </list>
+    </menu>
+    <button label="Save settings" action="save"/>
+  </menu>
+</config>

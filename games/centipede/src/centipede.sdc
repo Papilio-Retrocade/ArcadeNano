@@ -1,0 +1,7 @@
+create_clock -name clkin -period 37.037 -waveform {0 18} [get_ports {clk_in}]
+create_clock -name clk_pixel_x5 -period 5.747 -waveform {0 2.87} [get_nets {clk_pixel_x5}]
+create_clock -name clk_pixel -period 28.736 -waveform {0 14.37} [get_pins {clk_div_5/clkdiv_inst/CLKOUT}]
+create_clock -name clk_sdram -period 11.494 -waveform {0 5.75} [get_pins {clk_div_2/CLKOUT}]
+create_clock -name clk_core -period 83.95 -waveform {0 42} [get_nets {clk_core}]
+create_clock -name spi_clk -period 100 -waveform {0 50} [get_ports {pmod_companion_clk}]
+set_clock_groups -asynchronous -group [get_clocks {spi_clk}] -group [get_clocks {clk_core}] -group [get_clocks {clk_sdram}] -group [get_clocks {clk_pixel clk_pixel_x5}]
