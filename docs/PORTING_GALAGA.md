@@ -56,3 +56,13 @@ Lessons:
    Symptom: garbage in the first source pixels of each row, last column cut.
 4. Edge columns of the test pattern (x=0 / x=287, y=0) still show occasional dropped pixels in rotated mode: check write lane/dqm and capture of the last pixel.
 5. In the OSD, `board_osd` "right" does not change a list; "select" cycles it and sends the value. The OSD remembers the selected row between show/hide.
+
+## Game running (Dec 18 2026)
+ROM: `scripts/make_galaga_rom.py <folder with the extracted owner zips> galaga.rom` builds the 43,008 byte `.rom` (MRA order, files found by CRC32:
+the parent `galaga.zip` has gg1_* files, the Midway 3200a-3500d/3700g are in the `galagamf` folder and 3600e in `galagamw`, plus namco51/54).
+Load: `curl -X POST "http://<board>:3232/rom-load?name=galaga.rom" --data-binary @galaga.rom` (close the OSD first, else it is saved but not mounted),
+or pick it in the OSD. The loader streams it into the core, reset is released, attract mode runs. Coin (key 5) and 1P start (key 1) over
+`board_send_keys` start a game; rotated (OSD Screen: Rotated) it plays upright. See `docs/img/galaga-playing-rotated.png`.
+Fix that mattered: SDRAM read capture at the edge after CL2 data is valid (RD_CAP 6, 7 clock loop); capturing one edge too early dropped edge pixels
+and made glyphs speckled. Pac-Man (no SDRAM) shows a similar softness in OBS: part of it is the capture chain scaling 768x576 to 1280x720.
+Still open: sound and USB pad/keyboard on hardware, DIP changes, the vertical position of the picture (rows at top/bottom are tight), flashing to the board's flash.

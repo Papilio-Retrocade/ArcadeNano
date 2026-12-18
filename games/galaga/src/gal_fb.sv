@@ -133,7 +133,7 @@ reg [9:0]  refcnt;
 reg        refresh_due;
 reg [8:0]  fcnt;
 wire [14:0] cur_wa = f_base[14:0] + {6'd0, fcnt};
-localparam RD_CAP = 4;      // step at which read data is captured (tune on hardware)
+localparam [3:0] RD_CAP = 4'd6;   // step at which read data is captured = last step of the loop (tune on hardware)
 
 always @(posedge clk_sdram or posedge reset) begin
   if (reset) begin
@@ -210,7 +210,7 @@ always @(posedge clk_sdram or posedge reset) begin
 
       // ---- row fetch: f_words words, one every 6 clocks ----
       S_RD: begin
-        step <= (step == 4'd5) ? 4'd0 : step + 4'd1;
+        step <= (step == RD_CAP) ? 4'd0 : step + 4'd1;
         case (step)
           4'd0: begin
             cmd <= CMD_ACT;
@@ -227,9 +227,7 @@ always @(posedge clk_sdram or posedge reset) begin
             lb_waddr <= { f_half, fcnt[7:0] };
             lb_we <= 1'b1;
             fcnt <= fcnt + 9'd1;
-          end
-          4'd5: begin
-            if (fcnt >= f_words) state <= S_IDLE;
+            if (fcnt + 9'd1 >= f_words) state <= S_IDLE;
           end
           default: ;
         endcase
