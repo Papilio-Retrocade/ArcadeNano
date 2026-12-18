@@ -1,0 +1,9 @@
+# ROM data and converted ROM sources never go in the repo
+games/*/src/roms/
+games/*/roms/*
+!games/*/roms/.gitkeep
+*.rom
+*.zip
+# Gowin outputs
+impl/
+*.log

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pac-Man on the Papilio Retrocade -->
+<config name="Pac-Man" version="0">
+  <actions>
+    <action name="init">
+      <load file="pacman.ini"/>
+    </action>
+    <action name="ready">
+      <!-- the game runs from power-up; nothing to release -->
+    </action>
+    <action name="save">
+      <save file="pacman.ini"/>
+    </action>
+    <action name="reset">
+      <set id="R" value="1"/>
+      <delay ms="10"/>
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset_hide">
+      <link action="reset"/>
+      <hide/>
+    </action>
+  </actions>
+
+  <menu label="Pac-Man">
+    <button label="Reset" action="reset_hide"/>
+    <menu label="DIP switches">
+      <list label="Coinage:" id="C" default="1">
+        <listentry label="Free play" value="0"/>
+        <listentry label="1 coin 1 credit" value="1"/>
+        <listentry label="1 coin 2 credits" value="2"/>
+        <listentry label="2 coins 1 credit" value="3"/>
+      </list>
+      <list label="Lives:" id="L" default="2">
+        <listentry label="1" value="0"/>
+        <listentry label="2" value="1"/>
+        <listentry label="3" value="2"/>
+        <listentry label="5" value="3"/>
+      </list>
+      <list label="Bonus life:" id="B" default="0">
+        <listentry label="10000" value="0"/>
+        <listentry label="15000" value="1"/>
+        <listentry label="20000" value="2"/>
+        <listentry label="None" value="3"/>
+      </list>
+      <list label="Difficulty:" id="D" default="1">
+        <listentry label="Hard" value="0"/>
+        <listentry label="Normal" value="1"/>
+      </list>
+      <list label="Ghost names:" id="G" default="1">
+        <listentry label="Alternate" value="0"/>
+        <listentry label="Normal" value="1"/>
+      </list>
+    </menu>
+    <button label="Save settings" action="save"/>
+  </menu>
+</config>

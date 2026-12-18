@@ -1,0 +1,28 @@
+// Pac-Man on the Papilio Retrocade (Tang Primer 20K module, GW2A-LV18PG256C8/I7)
+// Pins from NanoApple2 src/tang/retrocade/nanoapple2.cst (HDMI, clock, ESP32 SPI link).
+
+// Main clock, 27 MHz
+IO_LOC "clk_in" H11;
+IO_PORT "clk_in" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+
+// HDMI
+IO_LOC "tmds_d_p[0]" M6,T8;
+IO_PORT "tmds_d_p[0]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=4 BANK_VCCIO=3.3;
+IO_LOC "tmds_d_p[1]" T11,P11;
+IO_PORT "tmds_d_p[1]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=4 BANK_VCCIO=3.3;
+IO_LOC "tmds_d_p[2]" T12,R11;
+IO_PORT "tmds_d_p[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=4 BANK_VCCIO=3.3;
+IO_LOC "tmds_clk_p" P6,T6;
+IO_PORT "tmds_clk_p" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=4 BANK_VCCIO=3.3;
+
+// ESP32-S3 SuperMini SPI companion
+IO_LOC "pmod_companion_clk"  A11;
+IO_PORT "pmod_companion_clk"  IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+IO_LOC "pmod_companion_ss"    A12;
+IO_PORT "pmod_companion_ss"   IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+IO_LOC "pmod_companion_dout"  J11;  // MISO: FPGA output to ESP32
+IO_PORT "pmod_companion_dout" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "pmod_companion_din"   B11;  // MOSI: FPGA input from ESP32
+IO_PORT "pmod_companion_din"  IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+IO_LOC "pmod_companion_intn"  C11;
+IO_PORT "pmod_companion_intn" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8 BANK_VCCIO=3.3;
