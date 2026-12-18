@@ -46,6 +46,10 @@ function [7:0] pat_color(input [8:0] px, input [8:0] py);
     else if (px >= 9'd256 && py < 9'd32)     pat_color = 8'b000_111_00;  // green
     else if (px < 9'd32 && py >= 9'd192)     pat_color = 8'b000_000_11;  // blue
     else if (px == 9'd0 || px == 9'd287 || py == 9'd0 || py == 9'd223) pat_color = 8'hFF;
+    else if (py >= 9'd64 && py < 9'd80)    pat_color = px[0] ? 8'hFF : 8'h00;   // 1 px columns
+    else if (py >= 9'd80 && py < 9'd96)    pat_color = py[0] ? 8'hFF : 8'h00;   // alternate rows
+    else if (py >= 9'd96 && py < 9'd112)   pat_color = px[1] ? 8'h1F : 8'h00;   // 2 px columns, cyan-ish
+    else if (py >= 9'd112 && py < 9'd128)  pat_color = (px[0]^py[0]) ? 8'hFF : 8'h00; // checker 1 px
     else if (px[5] ^ py[5])                  pat_color = {px[7:5], py[7:5], 2'b01};
     else                                     pat_color = 8'b001_001_01;
   end

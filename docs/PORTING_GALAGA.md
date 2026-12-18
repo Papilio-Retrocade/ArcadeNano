@@ -66,3 +66,9 @@ or pick it in the OSD. The loader streams it into the core, reset is released, a
 Fix that mattered: SDRAM read capture at the edge after CL2 data is valid (RD_CAP 6, 7 clock loop); capturing one edge too early dropped edge pixels
 and made glyphs speckled. Pac-Man (no SDRAM) shows a similar softness in OBS: part of it is the capture chain scaling 768x576 to 1280x720.
 Still open: sound and USB pad/keyboard on hardware, DIP changes, the vertical position of the picture (rows at top/bottom are tight), flashing to the board's flash.
+
+## Sharp-detail check (build 6)
+
+The test pattern now has 1-px column, alternate-row, 2-px column and 1-px checker bands. OBS shows them crisp (white/black, no ghosting), so the SDRAM frame buffer, 2x scan-out and HDMI serializer preserve single-pixel detail. Galaga attract mode zoomed in shows clean 2x2 blocks too (`docs/img/galaga-attract-rotated-build6.png`).
+
+Pitfall: upload ROMs to `/rom-load` with a raw body (`curl --data-binary @galaga.rom`), not `curl -F` (multipart headers end up inside the file, the core then shows tile garbage and never animates).
