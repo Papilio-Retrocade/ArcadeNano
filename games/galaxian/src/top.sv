@@ -41,7 +41,10 @@ wire clk_pixel_x5, clk_pixel, clk_sdram, clk_core, clk_6;
 wire pll_lock_h, pll_lock_c;
 
 pll_174m pll_hdmi (.clkout(clk_pixel_x5), .lock(pll_lock_h), .clkin(clk_in));   // 174 MHz
-pll_12m pll_c     (.clkout(clk_core), .clkoutd(clk_6), .lock(pll_lock_c), .clkin(clk_in));   // 12 MHz and 6 MHz
+pll_12m pll_c     (.clkout(clk_core), .lock(pll_lock_c), .clkin(clk_in));   // 810 MHz VCO / 2 / 34 = 11.91 MHz (0.7% slow)
+reg clk_6_r;
+always @(posedge clk_core) clk_6_r <= ~clk_6_r;   // 5.96 MHz
+assign clk_6 = clk_6_r;
 
 Gowin_CLKDIV clk_div_5 (.clkout(clk_pixel), .hclkin(clk_pixel_x5), .resetn(pll_lock_h));   // 34.8 MHz
 
@@ -260,7 +263,8 @@ gal_fb fb (
 );
 
 // ------------------------------------------------- HDMI
-wire [23:0] rgb;
+wire [23:0] rgb, rgb_g;
+assign rgb = rgb_g;
 wire [10:0] cx;
 wire [9:0]  cy;
 wire [2:0]  tmds;
@@ -276,7 +280,7 @@ reg rot_p1, rot_p2;
 always @(posedge clk_pixel) begin rot_p1 <= rotate; rot_p2 <= rot_p1; end
 
 gal_scan scan (
-  .clk(clk_pixel), .rot(rot_p2), .cx(cx), .cy(cy), .rgb(rgb),
+  .clk(clk_pixel), .rot(rot_p2), .cx(cx), .cy(cy), .rgb(rgb_g),
   .req_toggle(req_toggle), .req_base(req_base), .req_words(req_words), .req_half(req_half),
   .lb_raddr(lb_raddr), .lb_q(lb_q)
 );
