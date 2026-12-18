@@ -191,13 +191,14 @@ mcu_spi mcu_spi_inst (
 // 4..7 = the four action buttons (A/B/X/Y or Cross/Circle/Square/Triangle).
 // Select is used by Companion to open the OSD and never reaches the core.
 wire [7:0] joystick0, joystick1;
-wire [7:0] usb_kbd_unused;
+wire [7:0] usb_kbd;
+wire kbd_strobe;
 hid hid_inst (
   .clk(clk_pixel), .reset(!pll_lock),
   .data_in_strobe(mcu_hid_strobe), .data_in_start(mcu_start),
   .data_in(mcu_data_out), .data_out(hid_data_out),
   .db9_port(6'd0), .irq(hid_int), .iack(int_ack[1]),
-  .usb_kbd(usb_kbd_unused), .kbd_strobe(),
+  .usb_kbd(usb_kbd), .kbd_strobe(kbd_strobe),
   .joystick0(joystick0), .joystick1(joystick1), .numpad(),
   .mouse_btns(), .mouse_x(), .mouse_y(), .mouse_strobe(),
   .joystick0ax(), .joystick0ay(), .joystick1ax(), .joystick1ay(),
@@ -215,11 +216,33 @@ sysctrl_arcade sysctrl_inst (
 );
 
 /* -------------------- buttons and switches -------------------- */
+// Keyboard (raw HID usage codes from Companion, bit 7 = key release):
+// 5 coin, 1 / 2 start, arrow keys = player 1 stick (MAME-style)
+reg [6:0] kbd_keys;       // 0 right, 1 left, 2 down, 3 up, 4 coin, 5 start1, 6 start2
+reg kbd_strobe_d;
+always @(posedge clk_pixel) begin
+  kbd_strobe_d <= kbd_strobe;
+  if (!sys_resetn) kbd_keys <= 7'd0;
+  else if (kbd_strobe != kbd_strobe_d) begin
+    case (usb_kbd[6:0])
+      7'h4f: kbd_keys[0] <= ~usb_kbd[7];
+      7'h50: kbd_keys[1] <= ~usb_kbd[7];
+      7'h51: kbd_keys[2] <= ~usb_kbd[7];
+      7'h52: kbd_keys[3] <= ~usb_kbd[7];
+      7'h22: kbd_keys[4] <= ~usb_kbd[7];   // 5
+      7'h1e: kbd_keys[5] <= ~usb_kbd[7];   // 1
+      7'h1f: kbd_keys[6] <= ~usb_kbd[7];   // 2
+      default: ;
+    endcase
+  end
+end
+
 // active low inputs of the original board
-wire p1_right = ~joystick0[0], p1_left = ~joystick0[1], p1_down = ~joystick0[2], p1_up = ~joystick0[3];
-wire coin1  = ~joystick0[4] & ~joystick1[4];   // action button 1 of either pad
-wire start1 = ~joystick0[5] & ~joystick1[5];   // action button 2
-wire start2 = ~joystick0[6] & ~joystick1[6];   // action button 3
+wire p1_right = ~(joystick0[0] | kbd_keys[0]), p1_left = ~(joystick0[1] | kbd_keys[1]),
+     p1_down  = ~(joystick0[2] | kbd_keys[2]), p1_up   = ~(joystick0[3] | kbd_keys[3]);
+wire coin1  = ~(joystick0[4] | joystick1[4] | kbd_keys[4]);   // action button 1 of either pad
+wire start1 = ~(joystick0[5] | joystick1[5] | kbd_keys[5]);   // action button 2
+wire start2 = ~(joystick0[6] | joystick1[6] | kbd_keys[6]);   // action button 3
 // 2nd player directions are not wired in Phase A (upright cabinet, shared stick)
 wire p2_right = ~joystick1[0], p2_left = ~joystick1[1], p2_down = ~joystick1[2], p2_up = ~joystick1[3];
 
@@ -227,11 +250,19 @@ wire p2_right = ~joystick1[0], p2_left = ~joystick1[1], p2_down = ~joystick1[2],
 wire [7:0] buttons_a = { 2'b11, coin1, 1'b1, p1_down, p1_right, p1_left, p1_up };
 // cocktail/upright, start2, start1, test, p2 down, p2 right, p2 left, p2 up
 wire [7:0] buttons_b = { 1'b1, start2, start1, 1'b1, p2_down, p2_right, p2_left, p2_up };
+// register the inputs: keeps USB/keyboard/DIP logic out of the CPU read path (timing)
+reg [7:0] buttons_a_r, buttons_b_r, dip_a_r;
+always @(posedge clk_pixel) begin
+  buttons_a_r <= buttons_a;
+  buttons_b_r <= buttons_b;
+  dip_a_r     <= dip_a;
+end
+
 // dip switches and buttons
 wire [7:0] dout_ports =  
-    (addr[11:0] == 12'h000)?buttons_a:
-    (addr[11:0] == 12'h040)?buttons_b:
-    (addr[11:0] == 12'h080)?dip_a:       // DIP switches (OSD)
+    (addr[11:0] == 12'h000)?buttons_a_r:
+    (addr[11:0] == 12'h040)?buttons_b_r:
+    (addr[11:0] == 12'h080)?dip_a_r:       // DIP switches (OSD)
     8'hff;
     
 wire [7:0] cpu_din = 

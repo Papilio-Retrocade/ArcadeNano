@@ -38,7 +38,26 @@ Phase A (Dec 17 2026): harbaum's Tang Nano 20K Pac-Man, ROMs compiled in, Compan
   saved yet. TODO in Companion.
 - OSD overlay is not in the core yet, so the menu is visible only in the log.
 
+## Seeing the HDMI output: OBS (Dec 17 2026)
+OBS (running, WebSocket on 127.0.0.1:4455, password in `papilio-works/plans/video-pipeline-poc/.env`) has scene
+`HDMI` with source `HDMI_source` (the HDMI capture card). `scripts/obsshot.mjs <env file> <out.png> HDMI_source`
+saves a frame via `GetSourceScreenshot`. A "no signal" frame is dark grey with saturation about 0-14; a real
+picture shows the game. (The F02-01 scripts name the source `Video Capture Device 2`; this machine's is `HDMI_source`.)
+
+## Results with HDMI capture
+- Phase A build shows the full Pac-Man attract mode (ghost names, points, (c) 1980 Midway) in 1024x576, colours right.
+- Network keyboard (`board_send_keys`): `5` = coin -> CREDIT 1, `1` = start -> game plays (score counted, ghosts, lives).
+  Keys go through `hid.v` usb_kbd (raw HID usage codes) in `top.sv`: 5 coin, 1/2 start, arrows move.
+- Audio not checked (no audio capture in OBS source).
+
+## Timing lesson
+The T80 CPU's microcode path (`IStatus_0 -> IncDecZ`, about 20.6 ns) sits at the 47.8 MHz pixel clock limit, so Fmax is
+51 MHz or 48 MHz depending on placement. One build with Fmax 47.99 MHz (passes by 0.3%) gave **no HDMI signal** though
+Companion and the core's SPI link worked; the next build (Fmax 48.5 after registering the button/DIP inputs) worked.
+Always confirm HDMI with OBS after every bitstream, and treat Fmax within about 2 MHz of the constraint as a risk.
+A real fix (Phase B): run the CPU on a lower clock enable domain or pipeline the CPU read path.
+
 ## Open
-- Visual check of picture and sound, coin/start with a USB pad.
+- Sound check, coin/start with a USB pad (A / B / X).
 - OSD overlay (`osd_u8g2.v` + hs/vs from the HDMI counters).
 - Phase B: ROM from `.rom` file via `loader_sd_card.sv` ioctl.
