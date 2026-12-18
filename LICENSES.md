@@ -7,6 +7,7 @@
 | T80, sn76489 | same repo `rtl/cpu`, `rtl/sn76489` | to copy from each file's notice | TODO |
 | harbaum Pacman-TangNano9k | harbaum/Pacman-TangNano9k | GPL-3.0 | |
 | Galaxian hardware model | MiSTer-devel/Arcade-Galaxian_MiSTer `rtl/*.vhd` (Katsumi Degawa, 2004) | "freeware for non-commercial use" (file headers) | Jack decided (Dec 18 2026): the core `.bin` may be released; ROMs never. Original author terms say non-commercial, keep that notice with the release |
+| Scramble hardware (scramble*.vhd, i82c55, YM2149, dpram*) | MiSTer-devel/Arcade-Scramble_MiSTer `rtl/` (MikeJ, fpgaarcade; Katsumi Degawa lineage) | MikeJ files BSD-style; check each file header before release | Same distribution policy as the other cores; T80 and YM2149 notices to be copied |
 
 Rule: no ROMs ship. Cores with non-commercial or educational-only terms (darfpga, Donkey Kong) follow the distribution policy below (Galaxian and Donkey Kong: core release approved by Jack) and kept out of official release assets.
 
