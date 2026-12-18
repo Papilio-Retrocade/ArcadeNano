@@ -9,3 +9,5 @@
 | Galaxian hardware model | MiSTer-devel/Arcade-Galaxian_MiSTer `rtl/*.vhd` (Katsumi Degawa, 2004) | "freeware for non-commercial use" (file headers) | Jack decided (Dec 18 2026): the core `.bin` may be released; ROMs never. Original author terms say non-commercial, keep that notice with the release |
 
 Rule: no ROMs ship. Cores with non-commercial or educational-only terms (darfpga, Donkey Kong) are download-only unless Jack decides otherwise per core (Galaxian: core release approved) and kept out of official release assets.
+
+Distribution policy for non-commercial cores (Jack, Dec 18 2026): the Retrocade board ships with no arcade cores and no ROMs preloaded, and is never sold bundled with games. Core `.bin` files are free downloads that the user sends to the board, and the user supplies their own ROMs. This is Jack's reading of "non-commercial", not legal advice; if an author objects, remove the download.
