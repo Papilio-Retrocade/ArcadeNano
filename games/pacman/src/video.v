@@ -284,8 +284,7 @@ module video #(
 
             // default background dark blue
             r = 0; g = 0;
-            if(y[0]) b = 64;
-            else     b = 32;
+            b = 48;
 
 `ifdef DEBUG
             if(x >= XSTART+448+16 && x < XSTART+448+16+128) begin
@@ -304,15 +303,10 @@ module video #(
             // draw game area
             // center on screen: 224 * 2 = 448 pixels game area
             if( x >= XSTART && x < XSTART+10'd448 ) begin
-                if(y[0]) begin
-                    b = { bgr233[7:6], 6'b000000 };
-                    g = { bgr233[5:3],  5'b00000 };
-                    r = { bgr233[2:0],  5'b00000 }; 
-                end else begin
-                    b = { 1'b0, bgr233[7:6], 5'b00000 };
-                    g = { 1'b0, bgr233[5:3],  4'b0000 };
-                    r = { 1'b0, bgr233[2:0],  4'b0000 }; 
-                end
+                // full brightness on every row (harbaum's original dimmed odd/even rows: scanline look)
+                b = { bgr233[7:6], 6'b000000 };
+                g = { bgr233[5:3],  5'b00000 };
+                r = { bgr233[2:0],  5'b00000 };
             end
 
 `ifdef DEBUG
