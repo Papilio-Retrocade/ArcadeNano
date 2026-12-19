@@ -25,7 +25,8 @@ module sysctrl_arcade (
   output reg [7:0]  int_ack,
 
   output reg [1:0]  system_reset,
-  output [7:0]      dip_a
+  output [7:0]      dip_a,
+  output reg [1:0]  scanl
 );
 
 reg [3:0] state;
@@ -57,6 +58,7 @@ always @(posedge clk) begin
     int_ack <= 8'h00;
     coldboot <= 1'b1;
     sys_int <= 1'b1;
+    scanl <= 2'd0;
     system_reset <= 2'b00;      // game runs from power-up; the OSD Reset button pulses R
     dip_coin <= 2'd1; dip_lives <= 2'd2; dip_bonus <= 2'd0; dip_diff <= 1'b1; dip_ghost <= 1'b1;
   end else begin
@@ -88,6 +90,7 @@ always @(posedge clk) begin
           if (state == 4'd0) id <= data_in;
           if (state == 4'd1) begin
             if (id == "R") system_reset <= data_in[1:0];
+            if (id == "K") scanl <= data_in[1:0];
             if (id == "C") dip_coin  <= data_in[1:0];
             if (id == "L") dip_lives <= data_in[1:0];
             if (id == "B") dip_bonus <= data_in[1:0];

@@ -106,12 +106,13 @@ wire [1:0] system_reset;
 wire [7:0] dip_sw1, dip_sw2;
 wire [2:0] tb_speed;
 wire rotate, pattern;
+wire [1:0] scanl;
 sysctrl_centipede sysctrl_inst (
   .clk(clk_pixel), .reset(rst_pix),
   .data_in_strobe(mcu_sys_strobe), .data_in_start(mcu_start),
   .data_in(mcu_data_out), .data_out(sys_data_out),
   .int_out_n(pmod_companion_intn), .int_in({4'd0, sdc_int, 1'b0, hid_int, 1'b0}), .int_ack(int_ack),
-  .system_reset(system_reset), .dip_sw1(dip_sw1), .dip_sw2(dip_sw2), .tb_speed(tb_speed), .rotate(rotate), .pattern(pattern)
+  .system_reset(system_reset), .dip_sw1(dip_sw1), .dip_sw2(dip_sw2), .tb_speed(tb_speed), .rotate(rotate), .pattern(pattern), .scanl(scanl)
 );
 
 // ------------------------------------------------- SD card and ROM loader
@@ -283,11 +284,35 @@ gal_fb fb (
 
 // ------------------------------------------------- HDMI
 wire [23:0] rgb, rgb_g;
-assign rgb = rgb_g;
+reg rot_p1, rot_p2;
+always @(posedge clk_pixel) begin rot_p1 <= rotate; rot_p2 <= rot_p1; end
+
+
 wire [10:0] cx;
 wire [9:0]  cy;
 wire [2:0]  tmds;
 wire        tmds_clock;
+// scanlines: darken every second output line (vertical games: every second column, the original raster direction)
+wire dim_sel = rot_p2 ? cx[0] : cy[0];
+reg [23:0] rgb_s;
+always @(posedge clk_pixel) begin
+  if (scanl == 2'd0 || !dim_sel) rgb_s <= rgb_g;
+  else if (scanl == 2'd1) rgb_s <= { rgb_g[23:16] - rgb_g[23:18], rgb_g[15:8] - rgb_g[15:10], rgb_g[7:0] - rgb_g[7:2] };   // 75 %
+  else rgb_s <= { 1'b0, rgb_g[23:17], 1'b0, rgb_g[15:9], 1'b0, rgb_g[7:1] };                                               // 50 %
+end
+
+// on-screen display (Companion menu), drawn over the final picture
+reg osd_hs_n, osd_vs_n;
+always @(posedge clk_pixel) begin osd_hs_n <= ~(cx == 11'd871); osd_vs_n <= ~(cy == 10'd586); end
+wire [5:0] osd_r, osd_g, osd_b;
+osd_u8g2 osd_inst (
+  .clk(clk_pixel), .reset(rst_pix),
+  .data_in_strobe(mcu_osd_strobe), .data_in_start(mcu_start), .data_in(mcu_data_out),
+  .hs(osd_hs_n), .vs(osd_vs_n),
+  .r_in(rgb_s[23:18]), .g_in(rgb_s[15:10]), .b_in(rgb_s[7:2]),
+  .r_out(osd_r), .g_out(osd_g), .b_out(osd_b), .osd_status()
+);
+assign rgb = { osd_r, 2'b00, osd_g, 2'b00, osd_b, 2'b00 };
 
 ELVDS_OBUF tmds_bufds [3:0] (
   .I({tmds_clock, tmds}),
@@ -295,8 +320,6 @@ ELVDS_OBUF tmds_bufds [3:0] (
   .OB({tmds_clk_n, tmds_d_n})
 );
 
-reg rot_p1, rot_p2;
-always @(posedge clk_pixel) begin rot_p1 <= rotate; rot_p2 <= rot_p1; end
 
 gal_scan #(.H(240)) scan (
   .clk(clk_pixel), .rot(rot_p2), .cx(cx), .cy(cy), .rgb(rgb_g),

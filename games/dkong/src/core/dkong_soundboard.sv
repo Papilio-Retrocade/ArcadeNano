@@ -113,21 +113,12 @@ dkongjr_dac dac08
 	.O_SND_DAT(W_D_S_DATB)
 );
 
-// Second order low pass filter. f= 1916 Hz, Q = 0.74.
-wire signed[15:0] W_D_S_DATC;
-iir_2nd_order filter
-(
-	.clk(W_CLK_24576M),
-	.reset(~W_RESETn),
-	.div(clocks_per_sample),
-	.A2(-18'sd26649),
-	.A3(18'sd11453),
-	.B1(18'sd215),
-	.B2(18'sd430),
-	.B3(18'sd215),
-   .in(W_D_S_DATB),
-	.out(W_D_S_DATC)
-);
+// First order low pass (about 1.9 kHz at 48 kHz); replaces the IIR module, which gave constant noise here
+reg signed [15:0] W_D_S_DATC;
+always @(posedge W_CLK_24576M) begin
+	if (!W_RESETn) W_D_S_DATC <= 16'sd0;
+	else if (audio_clk_en) W_D_S_DATC <= W_D_S_DATC + ((W_D_S_DATB - W_D_S_DATC) >>> 2);
+end
 
 // Wav sound recored at 11025 Hz rate, 8 bit unsigned
 dkong_wav_sound #(
@@ -170,17 +161,26 @@ dk_walk #(
 
 //  SOUND MIXER (WAV + DIG ) -----------------------
 
-wire signed[16:0] sound_mix =
+wire signed[16:0] sound_mix_raw =
 	(I_DKJR ? 17'd0 : {{4{~WAV_ROM_DO[7]}}, WAV_ROM_DO[6:0],6'b0}) +
 	{{4{W_D_S_DATC[15]}},W_D_S_DATC[14:2]} + {{6{W_D_S_DATC[15]}},W_D_S_DATC[14:4]} +
 	{{2{walk_out[15]}},walk_out[14:0]};
 
+// DC blocker (about 15 Hz): the real board AC-couples its output
+reg signed [26:0] dc_acc;
+wire signed [17:0] dc_est = dc_acc >>> 9;
+wire signed [17:0] sound_mix = sound_mix_raw - dc_est;
+always @(posedge W_CLK_24576M) begin
+	if (!W_RESETn) dc_acc <= 27'sd0;
+	else if (audio_clk_en) dc_acc <= dc_acc + sound_mix_raw - dc_est;
+end
 
+// output gain x4 (Donkey Kong's mix is much quieter than the other cores), saturating
+wire signed [19:0] sound_gain = {sound_mix, 2'b00};
+wire pos_ovf = !sound_gain[19] && (sound_gain[18:15] != 4'b0000);
+wire neg_ovf =  sound_gain[19] && (sound_gain[18:15] != 4'b1111);
 always@(posedge W_CLK_24576M) begin
-	O_SOUND_DAT <=
-		sound_mix[16:15] == 2'b01 ? 16'h7FFF :
-		sound_mix[16:15] == 2'b10 ? 16'h8000 :
-		sound_mix[15:0];
+	O_SOUND_DAT <= pos_ovf ? 16'h7FFF : neg_ovf ? 16'h8000 : sound_gain[15:0];
 end
 
 endmodule

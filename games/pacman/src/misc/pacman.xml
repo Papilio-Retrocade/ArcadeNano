@@ -24,6 +24,11 @@
 
   <menu label="Pac-Man">
     <button label="Reset" action="reset_hide"/>
+    <list label="Scanlines:" id="K" default="0">
+      <listentry label="Off" value="0"/>
+      <listentry label="Light" value="1"/>
+      <listentry label="Strong" value="2"/>
+    </list>
     <menu label="DIP switches">
       <list label="Coinage:" id="C" default="1">
         <listentry label="Free play" value="0"/>

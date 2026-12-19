@@ -28,6 +28,11 @@
       <listentry label="Sideways (as core)" value="0"/>
       <listentry label="Rotated 90 deg" value="1"/>
     </list>
+    <list label="Scanlines:" id="K" default="0">
+      <listentry label="Off" value="0"/>
+      <listentry label="Light" value="1"/>
+      <listentry label="Strong" value="2"/>
+    </list>
     <list label="Video source:" id="P" default="0">
       <listentry label="Game" value="0"/>
       <listentry label="Test pattern" value="1"/>

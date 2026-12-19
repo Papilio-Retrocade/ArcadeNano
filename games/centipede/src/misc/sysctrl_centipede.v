@@ -29,7 +29,8 @@ module sysctrl_centipede (
   output [7:0]      dip_sw2,
   output reg [2:0]  tb_speed,
   output reg        rotate,
-  output reg        pattern
+  output reg        pattern,
+  output reg [1:0]  scanl
 );
 
 reg [3:0] state;
@@ -64,7 +65,7 @@ always @(posedge clk) begin
     sys_int <= 1'b1;
     system_reset <= 2'b00;      // runs from power-up; the OSD Reset button pulses R
     r_lang <= 2'd0; r_lives <= 2'd1; r_bonus <= 2'd1; r_diff <= 1'b1; r_min <= 1'b0; r_coin <= 2'd2; r_time <= 3'd0; r_bcoin <= 3'd0; tb_speed <= 3'd0;
-    rotate <= 1'b1; pattern <= 1'b0;
+    rotate <= 1'b1; pattern <= 1'b0; scanl <= 2'd0;
   end else begin
     int_ack <= 8'h00;
     if (int_ack[0]) sys_int <= 1'b0;
@@ -103,6 +104,7 @@ always @(posedge clk) begin
             if (id == "L") r_lives <= data_in[1:0];
             if (id == "O") rotate    <= data_in[0];
             if (id == "P") pattern   <= data_in[0];
+            if (id == "K") scanl     <= data_in[1:0];
           end
         end
 

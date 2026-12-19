@@ -28,7 +28,8 @@ module sysctrl_galaga (
   output [7:0]      dip_a,        // DIP 6K (MRA dsw[0])
   output [7:0]      dip_b,        // DIP 6J (MRA dsw[1])
   output reg        rotate,
-  output reg        pattern
+  output reg        pattern,
+  output reg [1:0]  scanl
 );
 
 reg [3:0] state;
@@ -63,7 +64,7 @@ always @(posedge clk) begin
     sys_int <= 1'b1;
     system_reset <= 2'b00;      // runs from power-up; the OSD Reset button pulses R
     dip_diff <= 2'd0; dip_demo <= 1'b1; dip_coin <= 3'd0; dip_bonus <= 3'd5; dip_lives <= 2'd1;
-    rotate <= 1'b0; pattern <= 1'b0;
+    rotate <= 1'b0; pattern <= 1'b0; scanl <= 2'd0;
   end else begin
     int_ack <= 8'h00;
     if (int_ack[0]) sys_int <= 1'b0;
@@ -99,6 +100,7 @@ always @(posedge clk) begin
             if (id == "M") dip_demo  <= data_in[0];
             if (id == "O") rotate    <= data_in[0];
             if (id == "P") pattern   <= data_in[0];
+            if (id == "K") scanl     <= data_in[1:0];
           end
         end
 

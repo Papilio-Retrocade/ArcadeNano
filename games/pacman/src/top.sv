@@ -91,7 +91,8 @@ ELVDS_OBUF tmds_bufds [3:0] (
         .OB({tmds_clk_n, tmds_d_n})
 );
 
-logic [23:0] rgb;                // rgb color signal
+logic [23:0] rgb;                // rgb color signal after scanlines and OSD
+logic [23:0] rgb_g;              // rgb from the game video
 logic [10:0] cx;                 // horizontal pixel counter
 logic [9:0]  cy;                 // vertical pixel counter
 reg [9:0] audio_out_register;    // register holding the single pacman audio channel
@@ -205,6 +206,7 @@ hid hid_inst (
   .joystick_strobe(), .extra_button0(), .extra_button1()
 );
 
+wire [1:0] scanl;
 wire [7:0] dip_a;       // DIP switch port 0x5080, built from the OSD lists
 sysctrl_arcade sysctrl_inst (
   .clk(clk_pixel), .reset(!pll_lock),
@@ -212,8 +214,29 @@ sysctrl_arcade sysctrl_inst (
   .data_in(mcu_data_out), .data_out(sys_data_out),
   .int_out_n(pmod_companion_intn), .int_in({6'd0, hid_int, 1'b0}), .int_ack(int_ack),
   .system_reset(system_reset),
-  .dip_a(dip_a)
+  .dip_a(dip_a),
+  .scanl(scanl)
 );
+
+
+/* -------------------- scanlines and on-screen menu -------------------- */
+reg [23:0] rgb_s;
+always @(posedge clk_pixel) begin
+  if (scanl == 2'd0 || !cy[0]) rgb_s <= rgb_g;
+  else if (scanl == 2'd1) rgb_s <= { rgb_g[23:16] - rgb_g[23:18], rgb_g[15:8] - rgb_g[15:10], rgb_g[7:0] - rgb_g[7:2] };
+  else rgb_s <= { 1'b0, rgb_g[23:17], 1'b0, rgb_g[15:9], 1'b0, rgb_g[7:1] };
+end
+reg osd_hs_n, osd_vs_n;
+always @(posedge clk_pixel) begin osd_hs_n <= ~(cx == 11'd1185); osd_vs_n <= ~(cy == 10'd586); end
+wire [5:0] osd_r, osd_g, osd_b;
+osd_u8g2 osd_inst (
+  .clk(clk_pixel), .reset(!pll_lock),
+  .data_in_strobe(mcu_osd_strobe), .data_in_start(mcu_start), .data_in(mcu_data_out),
+  .hs(osd_hs_n), .vs(osd_vs_n),
+  .r_in(rgb_s[23:18]), .g_in(rgb_s[15:10]), .b_in(rgb_s[7:2]),
+  .r_out(osd_r), .g_out(osd_g), .b_out(osd_b), .osd_status()
+);
+assign rgb = { osd_r, 2'b00, osd_g, 2'b00, osd_b, 2'b00 };
 
 /* -------------------- buttons and switches -------------------- */
 // Keyboard (raw HID usage codes from Companion, bit 7 = key release):
@@ -470,9 +493,9 @@ video #(.VIDEO_WIDE(`VIDEO_WIDE)) video_inst (
     .vbi(vbi),
 
     // output rgb data
-    .r(rgb[23:16]),
-    .g(rgb[15:8]),
-    .b(rgb[7:0]),
+    .r(rgb_g[23:16]),
+    .g(rgb_g[15:8]),
+    .b(rgb_g[7:0]),
 
     // input video counters
     .x(cx),

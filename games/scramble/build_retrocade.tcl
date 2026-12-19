@@ -14,6 +14,7 @@ foreach f {audio_clock_regeneration_packet.sv audio_info_frame.sv audio_sample_p
 }
 add_file src/misc/mcu_spi.v
 add_file src/misc/hid.v
+add_file src/misc/osd_u8g2.v
 add_file src/misc/sysctrl_scramble.v
 add_file src/misc/sd_card.v
 add_file src/misc/sd_rw.v

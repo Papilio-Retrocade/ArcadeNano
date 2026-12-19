@@ -248,7 +248,7 @@ always @(posedge clk_core) begin
 end
 always @(posedge clk_core) begin
   if (dn_wr_c && dn_addr_c >= 17'h10000 && dn_addr_c < 17'h13000) wav_rom[dn_addr_c[16:0] - 17'h10000] <= dn_data_c;
-  wav_rom_do <= (wav_rom_a < 19'd12288) ? wav_rom[wav_rom_a[13:0]] : 8'h80;
+  wav_rom_do <= (wav_rom_a[18:16] == 3'b001 && wav_rom_a[15:0] < 16'd12288) ? wav_rom[wav_rom_a[13:0]] : 8'h80;
 end
 
 dkong_top dkong (
@@ -344,8 +344,20 @@ gal_scan #(.H(224)) scan (
 );
 
 // audio: core output is signed 16 bit
-reg [15:0] aud_s1, aud_s2;
-always @(posedge clk_pixel) begin aud_s1 <= audio; aud_s2 <= aud_s1; end
+// box-car average over 512 core clocks (about 48 kHz) in the core domain, then a stable-value capture in the pixel domain
+reg [24:0] aud_acc;
+reg [8:0]  aud_n;
+reg [15:0] aud_avg;
+always @(posedge clk_core) begin
+  aud_n <= aud_n + 9'd1;
+  if (aud_n == 9'd0) begin aud_avg <= aud_acc[24:9]; aud_acc <= {{9{audio[15]}}, audio}; end
+  else aud_acc <= aud_acc + {{9{audio[15]}}, audio};
+end
+reg [15:0] aud_s1, aud_s2, aud_s3;
+always @(posedge clk_pixel) begin
+  aud_s1 <= aud_avg; aud_s2 <= aud_s1;
+  if (aud_s1 == aud_s2) aud_s3 <= aud_s2;
+end
 
 hdmi #(.VIDEO_ID_CODE(65), .VIDEO_WIDE(0), .VIDEO_REFRESH_RATE(60),
     .AUDIO_RATE(48000), .AUDIO_BIT_WIDTH(16),
@@ -357,7 +369,7 @@ hdmi #(.VIDEO_ID_CODE(65), .VIDEO_WIDE(0), .VIDEO_REFRESH_RATE(60),
   .clk_audio(clk_audio),
   .reset(rst_pix),
   .rgb(rgb),
-  .audio_sample_word( { aud_s2, aud_s2 } ),
+  .audio_sample_word( { aud_s3, aud_s3 } ),
   .tmds(tmds),
   .tmds_clock(tmds_clock),
   .cx(cx),

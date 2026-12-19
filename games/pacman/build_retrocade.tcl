@@ -19,6 +19,7 @@ foreach f {pacman_5e pacman_5f pacman_6e pacman_6f pacman_6h pacman_6j 82s123_7f
 }
 add_file src/misc/mcu_spi.v
 add_file src/misc/hid.v
+add_file src/misc/osd_u8g2.v
 add_file src/misc/sysctrl_arcade.v
 add_file src/pacman.cst
 add_file src/pacman.sdc
