@@ -41,5 +41,6 @@ Gamepad (Xbox pad over Bluetooth; the Companion firmware turns Y, LB and RB into
 used): View/Select = coin, left stick click or B = 1P start, right stick click = 2P start, A = bomb, X = laser.
 Keyboard: 5 coin, 1/2 start, Space laser, Z bomb, arrows move.
 
-Known issue: the laser (and its sound) is not visible in Scramble and Super Cobra. The game does accept the button
-(enemies in front of the ship are destroyed) but the beam is not drawn. Bombs work. Under investigation.
+The laser is a stream of single-pixel dots (the shell hardware draws 1 pixel). The original core adds only a
+half-intensity value for them, the same as the background stars, so on HDMI they were nearly invisible; the shell is now
+drawn at full intensity in `core/scramble_video.vhd`. Gameplay was never affected (lasers were destroying enemies).

@@ -845,8 +845,8 @@ begin
       end if;
 
       if I_HWSEL /= I_HWSEL_FROGGER then
-        video(1) := video(1) + ("00" & shell_reg & "00");
-        video(2) := video(2) + ("00" & shell_reg & "00");
+        video(1) := video(1) + ("00" & shell_reg & shell_reg & shell_reg);
+        video(2) := video(2) + ("00" & shell_reg & shell_reg & shell_reg);
       end if;
 
       i_hcnt_adj := I_HCNT - "1001";
