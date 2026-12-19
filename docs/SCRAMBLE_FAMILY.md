@@ -32,3 +32,15 @@ Options a game does not have are ignored; coinage choices a game does not have f
 Frogger, Amidar and Super Cobra boot and draw correctly, rotated upright; Frogger and Amidar play from the keyboard
 (coin 5, start 1). Frogger's Lives setting takes effect after a reset. Not yet checked: sound on all four games,
 controller play, the other DIP options, Super Cobra gameplay.
+
+## Sound and controls (Dec 19 2026)
+Sound: the core's 10-bit unsigned output is now low-pass filtered, DC-blocked, amplified and held stable across to
+the HDMI clock before it goes out; before this the Scramble family was silent on HDMI. Confirmed by ear on Scramble.
+
+Gamepad (Xbox pad over Bluetooth; the Companion firmware turns Y, LB and RB into D-pad directions, so they cannot be
+used): View/Select = coin, left stick click or B = 1P start, right stick click = 2P start, A = bomb, X = laser.
+Keyboard: 5 coin, 1/2 start, Space laser, Z bomb, arrows move.
+
+The laser is a stream of single-pixel dots (the shell hardware draws 1 pixel). The original core adds only a
+half-intensity value for them, the same as the background stars, so on HDMI they were nearly invisible; the shell is now
+drawn at full intensity in `core/scramble_video.vhd`. Gameplay was never affected (lasers were destroying enemies).
