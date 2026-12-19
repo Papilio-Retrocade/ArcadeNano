@@ -1,0 +1,34 @@
+# Scramble family: Scramble, Amidar, Frogger, Super Cobra (one bitstream)
+
+One bitstream (`games/scramble`) runs the Konami/Stern Scramble hardware. The game is chosen by the `.rom` file,
+like picking a cartridge: pick it in the on-screen menu or upload it with `/rom-load`. No ROMs are in this repo.
+
+## Making a .rom
+```
+py -I games/scramble/scripts/make_rom_from_mra.py <game.mra> <folder with your MAME zips> <out.rom>
+```
+Use the MRA files from the MiSTer `Arcade-Scramble_MiSTer` repository (`releases/`). The script reads the part list,
+repeat counts and patches (Frogger's bug-fix patches included), finds the files by CRC in your zips and writes a
+65536-byte image. The **last byte (offset 0xFFFF) is the MiSTer `mod` byte** (0 Scramble, 1 Amidar, 2 Frogger,
+3 Super Cobra). The wrapper reads it while loading, clears it at the start of every load (so an old 57376-byte
+`scramble.rom` still means Scramble), and sets the hardware variant. Other `mod` values of the same core
+(Moon War, Anteater, ...) need their own button mapping in `top.sv` before they will play properly.
+
+## DIP switches
+The menu has one generic list per option; the core turns it into the DIP bit layout of the loaded game
+(bits as in the MRAs). Settings are read by the game at reset, so press Reset (or reload the ROM) after changing one.
+
+| Option | Scramble | Amidar | Frogger | Super Cobra |
+|---|---|---|---|---|
+| Coinage | 1c/1cr .. 1c/4cr | 1c/1cr, 2c/1cr | 1c/1cr, 2c/1cr | free, 1c/1cr, 2c/1cr, 4c/3cr |
+| Lives | 3 / 4 / 5 / 255 | 3 / 4 / 5 / 255 | **3 / 5 / 7** / 256 (the MRA labels say 3/4/5; the real DIP is 3/5/7, seen on the board) | 3 or 4 (setting 4 and up = 4) |
+| Cabinet | yes | yes | yes | yes |
+| Amidar bonus | - | 30K 70K / 50K 80K | - | - |
+| Cobra continue | - | - | - | no / 4 times |
+
+Options a game does not have are ignored; coinage choices a game does not have fall back to 1 coin 1 credit.
+
+## Checked on the board (Dec 18 2026)
+Frogger, Amidar and Super Cobra boot and draw correctly, rotated upright; Frogger and Amidar play from the keyboard
+(coin 5, start 1). Frogger's Lives setting takes effect after a reset. Not yet checked: sound on all four games,
+controller play, the other DIP options, Super Cobra gameplay.

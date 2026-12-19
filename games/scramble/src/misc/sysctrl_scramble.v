@@ -7,8 +7,8 @@
     interrupt control and the menu XML ("CMD 8").
 
     OSD variable ids (see scramble.xml):
-      R reset   C coinage   L lives   K cabinet
-      O rotate (0 off, 1 clockwise)   P test pattern
+      R reset   C coinage   L lives   J cabinet   B Amidar bonus   T Super Cobra continues
+      O rotate (0 off, 1 clockwise)   P test pattern   K scanlines
 */
 
 module sysctrl_scramble (
@@ -25,8 +25,11 @@ module sysctrl_scramble (
   output reg [7:0]  int_ack,
 
   output reg [1:0]  system_reset,
-  output [1:0]      dip_coin,     // MRA bits 14,15 (sw[1][7:6])
-  output [7:0]      dip_b,        // MRA sw[2]: bonus bits 1:0, lives bit 2
+  output reg [2:0]  opt_coin,     // coinage, semantic code (the core maps it per game)
+  output reg [1:0]  opt_lives,    // 0 = 3, 1 = 4, 2 = 5, 3 = 255 (cheat)
+  output reg        opt_cab,      // 0 upright, 1 cocktail
+  output reg        opt_bonus,    // Amidar bonus life
+  output reg        opt_cont,     // Super Cobra continues
   output reg        rotate,
   output reg        pattern,
   output reg [1:0]  scanl
@@ -40,12 +43,7 @@ reg coldboot = 1'b1;
 reg sys_int  = 1'b1;
 assign int_out_n = (int_in != 8'h00 || sys_int) ? 1'b0 : 1'b1;
 
-// Scramble DIP switches, bit layout from the MiSTer MRA (defaults 1F,1F,04)
-reg [1:0] r_coin;       // coinage (0 1c/1cr, 1 1c/2cr, 2 1c/3cr, 3 1c/4cr)
-reg [1:0] r_lives;      // 0 = 3, 1 = 4, 2 = 5, 3 = 255 (cheat)
-reg       r_cab;        // 0 upright, 1 cocktail
-assign dip_coin = r_coin;
-assign dip_b = { 3'b000, r_cab, 2'b00, r_lives };
+// DIP options: the core turns these generic codes into the bit layout of the loaded game
 
 // menu XML (gzip) generated from scramble.xml by scripts/make_xml_hex.py
 reg [11:0] menu_rom_addr;
@@ -61,7 +59,7 @@ always @(posedge clk) begin
     coldboot <= 1'b1;
     sys_int <= 1'b1;
     system_reset <= 2'b00;      // runs from power-up; the OSD Reset button pulses R
-    r_coin <= 2'd0; r_lives <= 2'd0; r_cab <= 1'b0;
+    opt_coin <= 3'd0; opt_lives <= 2'd0; opt_cab <= 1'b0; opt_bonus <= 1'b0; opt_cont <= 1'b1;
     rotate <= 1'b1; pattern <= 1'b0; scanl <= 2'd0;
   end else begin
     int_ack <= 8'h00;
@@ -91,9 +89,11 @@ always @(posedge clk) begin
           if (state == 4'd0) id <= data_in;
           if (state == 4'd1) begin
             if (id == "R") system_reset <= data_in[1:0];
-            if (id == "C") r_coin  <= data_in[1:0];
-            if (id == "K") r_cab   <= data_in[0];
-            if (id == "L") r_lives <= data_in[1:0];
+            if (id == "C") opt_coin  <= data_in[2:0];
+            if (id == "J") opt_cab   <= data_in[0];
+            if (id == "L") opt_lives <= data_in[1:0];
+            if (id == "B") opt_bonus <= data_in[0];
+            if (id == "T") opt_cont  <= data_in[0];
             if (id == "O") rotate    <= data_in[0];
             if (id == "P") pattern   <= data_in[0];
             if (id == "K") scanl     <= data_in[1:0];

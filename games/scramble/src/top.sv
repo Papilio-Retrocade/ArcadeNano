@@ -102,8 +102,9 @@ hid hid_inst (
 );
 
 wire [1:0] system_reset;
-wire [1:0] dip_coin;
-wire [7:0] dip_b;
+wire [2:0] opt_coin;
+wire [1:0] opt_lives;
+wire opt_cab, opt_bonus, opt_cont;
 wire rotate, pattern;
 wire [1:0] scanl;
 sysctrl_scramble sysctrl_inst (
@@ -111,7 +112,7 @@ sysctrl_scramble sysctrl_inst (
   .data_in_strobe(mcu_sys_strobe), .data_in_start(mcu_start),
   .data_in(mcu_data_out), .data_out(sys_data_out),
   .int_out_n(pmod_companion_intn), .int_in({4'd0, sdc_int, 1'b0, hid_int, 1'b0}), .int_ack(int_ack),
-  .system_reset(system_reset), .dip_coin(dip_coin), .dip_b(dip_b), .rotate(rotate), .pattern(pattern), .scanl(scanl)
+  .system_reset(system_reset), .opt_coin(opt_coin), .opt_lives(opt_lives), .opt_cab(opt_cab), .opt_bonus(opt_bonus), .opt_cont(opt_cont), .rotate(rotate), .pattern(pattern), .scanl(scanl)
 );
 
 // ------------------------------------------------- SD card and ROM loader
@@ -186,8 +187,7 @@ always @(posedge clk_pixel) in_pix <= in_word;
 
 // cross into the core domain (slow signals, two flop synchronisers)
 reg [8:0]  in_c1, in_c2;
-reg [7:0]  dipb_c1, dipb_c2;
-reg [1:0]  dipc_c1, dipc_c2;
+reg [7:0]  opt_c1, opt_c2;
 reg [2:0]  ctl_c1, ctl_c2;        // reset, rotate, pattern
 reg        ld_c1, ld_c2;
 reg        dn_t1, dn_t2, dn_t3;
@@ -196,8 +196,7 @@ reg [7:0]  dn_data_c;
 reg        dn_wr_c;
 always @(posedge clk_core) begin
   in_c1 <= in_pix;       in_c2 <= in_c1;
-  dipc_c1 <= dip_coin;   dipc_c2 <= dipc_c1;
-  dipb_c1 <= dip_b;      dipb_c2 <= dipb_c1;
+  opt_c1 <= { opt_cont, opt_bonus, opt_cab, opt_lives, opt_coin };  opt_c2 <= opt_c1;
   ctl_c1 <= { pattern, rotate, system_reset[0] }; ctl_c2 <= ctl_c1;
   ld_c1 <= loading;      ld_c2 <= ld_c1;
   dn_t1 <= dn_toggle; dn_t2 <= dn_t1; dn_t3 <= dn_t2;
@@ -232,18 +231,46 @@ wire m_coin = in_c2[4], m_start1 = in_c2[5], m_start2 = in_c2[6], m_fire_a = in_
 wire [7:0] input0 = ~{ m_coin, 1'b0, m_left, m_right, m_fire_a, 1'b0, m_fire_b, m_up };
 wire [7:0] input1 = ~{ m_start1, m_start2, m_left, m_right, m_fire_a, m_fire_b, 2'b00 };
 wire [7:0] input2 = ~{ 1'b0, m_down, 1'b0, m_up, 3'b000, m_down };
+// Game selection: the last byte of the .rom file (offset 0xFFFF) is the MiSTer `mod` byte
+// (0 Scramble, 1 Amidar, 2 Frogger, 3 Super Cobra). It is cleared at the start of every load.
+reg [7:0] mod_r = 8'd0;
+wire mod_wr = dn_wr_c && (dn_addr_c == 16'hFFFF);
+always @(posedge clk_core) begin
+  if (ld_c1 && !ld_c2) mod_r <= 8'd0;
+  else if (mod_wr) mod_r <= dn_data_c;
+end
+wire is_amidar = (mod_r == 8'd1), is_frogger = (mod_r == 8'd2), is_scobra = (mod_r == 8'd3);
+wire [1:0] hwsel = is_frogger ? 2'd1 : is_scobra ? 2'd2 : 2'd0;
+
+// generic OSD options -> the DIP bit layout of each game (bits as in the MiSTer MRAs)
+wire [2:0] o_coin  = opt_c2[2:0];
+wire [1:0] o_lives = opt_c2[4:3];
+wire       o_cab   = opt_c2[5], o_bonus = opt_c2[6], o_cont = opt_c2[7];
+// coinage codes: 0 1c/1cr, 1 2c/1cr, 2 1c/2cr, 3 1c/3cr, 4 1c/4cr, 5 4c/3cr, 6 free (99 cr)
+reg [1:0] coin_v;
+always @* begin
+  if (is_scobra) case (o_coin)       // 99cr, 1c/1cr, 2c/1cr, 4c/3cr
+    3'd6: coin_v = 2'd0;  3'd0: coin_v = 2'd1;  3'd1: coin_v = 2'd2;  3'd5: coin_v = 2'd3;  default: coin_v = 2'd1;
+  endcase else if (is_frogger || is_amidar) case (o_coin)   // 1c/1cr, 2c/1cr
+    3'd1: coin_v = 2'd1;  default: coin_v = 2'd0;
+  endcase else case (o_coin)         // Scramble: 1c/1cr .. 1c/4cr
+    3'd2: coin_v = 2'd1;  3'd3: coin_v = 2'd2;  3'd4: coin_v = 2'd3;  default: coin_v = 2'd0;
+  endcase
+end
 wire [7:0] sw0 = 8'hFF;
-wire [7:0] sw1 = { 6'b111111, dipb_c2[1:0] };                 // lives (MRA bits 8,9)
-wire [7:0] sw2 = { 4'b1111, dipb_c2[4], dipc_c2, 1'b1 };      // cabinet (bit 19), coinage (bits 17,18)
+wire [7:0] sw1 = is_scobra ? { 6'b111111, (o_lives != 2'd0), o_cont } :     // Super Cobra: bit 8 continues, bit 9 lives
+                 is_amidar ? { 6'b111111, ~o_lives } :                        // Amidar: 255, 5, 4, 3 (reverse order)
+                             { 6'b111111, o_lives };
+wire [7:0] sw2 = { 4'b1111, o_cab, is_amidar ? o_bonus : coin_v[1], coin_v[0], 1'b1 };
 
 scramble_top scramble_inst (
   .O_VIDEO_R(vr), .O_VIDEO_G(vg), .O_VIDEO_B(vb),
   .O_HSYNC(), .O_VSYNC(), .O_HBLANK(hbl), .O_VBLANK(vbl),
-  .dl_addr(dn_addr_c), .dl_data(dn_data_c), .dl_wr(dn_wr_c),
+  .dl_addr(dn_addr_c), .dl_data(dn_data_c), .dl_wr(dn_wr_c && !mod_wr),
   .pause(1'b0),
   .hs_address(11'd0), .hs_data_out(), .hs_data_in(8'd0), .hs_write(1'b0),
   .O_AUDIO(aud),
-  .I_HWSEL(0), .I_GALAXIAN_VIDEO(1'b0),
+  .I_HWSEL({30'd0, hwsel}), .I_GALAXIAN_VIDEO(1'b0),
   .I_PA(sw0 & input0), .I_PB(sw1 & input1), .I_PC(sw2 & input2), .I_PD(8'hFF),
   .RESET(core_reset), .clk(clk_core),
   .ena_12(ce_12), .ena_6(ce_6p), .ena_6b(ce_6n), .ena_1_79(ce_1p79),
