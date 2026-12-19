@@ -87,6 +87,7 @@ mcu_spi mcu_spi_inst (
 // USB gamepads and keyboard. joystick bits: 0 right, 1 left, 2 down, 3 up,
 // 4..7 = the four action buttons. Select opens the OSD (never reaches the core).
 wire [7:0] joystick0, joystick1;
+wire [7:0] xb0, xb1;
 wire [7:0] usb_kbd;
 wire kbd_strobe;
 hid hid_inst (
@@ -98,7 +99,7 @@ hid hid_inst (
   .joystick0(joystick0), .joystick1(joystick1), .numpad(),
   .mouse_btns(), .mouse_x(), .mouse_y(), .mouse_strobe(),
   .joystick0ax(), .joystick0ay(), .joystick1ax(), .joystick1ay(),
-  .joystick_strobe(), .extra_button0(), .extra_button1()
+  .joystick_strobe(), .extra_button0(xb0), .extra_button1(xb1)
 );
 
 wire [1:0] system_reset;
@@ -173,11 +174,11 @@ end
 // Galaga is a 2 player alternating game: both players share the controls (as on MiSTer).
 // A = coin, B = 1P start, X = 2P start, Y = fire; either pad or the keyboard.
 wire [8:0] in_word = {
-  joystick0[6] | joystick1[6] | kbd_keys[8],       // 8 bomb (pad X)
-  joystick0[7] | joystick1[7] | kbd_keys[7],       // 7 fire (pad Y)
-  kbd_keys[6],                                     // 6 start 2 (keyboard 2)
-  joystick0[5] | joystick1[5] | kbd_keys[5],       // 5 start 1 (pad B)
-  joystick0[4] | joystick1[4] | kbd_keys[4],       // 4 coin (pad A)
+  joystick0[4] | joystick1[4] | kbd_keys[8],       // 8 bomb (pad A)
+  joystick0[7] | joystick1[7] | kbd_keys[7],       // 7 fire (pad X)
+  joystick0[6] | joystick1[6] | kbd_keys[6],       // 6 start 2 (right stick click, key 2)
+  joystick0[5] | joystick1[5] | kbd_keys[5],       // 5 start 1 (left stick click or B, key 1)
+  xb0[2] | xb1[2] | kbd_keys[4],                   // 4 coin (pad View/Select, key 5)
   joystick0[3] | joystick1[3] | kbd_keys[3],       // 3 up
   joystick0[2] | joystick1[2] | kbd_keys[2],       // 2 down
   joystick0[1] | joystick1[1] | kbd_keys[1],       // 1 left
@@ -277,7 +278,24 @@ scramble_top scramble_inst (
   .FlipVertical(1'b0)
 );
 
-wire [15:0] audio = {aud, 6'd0};
+// audio: 1.79 MHz unsigned 10-bit -> low-pass, DC removal, gain, hold stable for the HDMI clock domain
+reg [3:0] a_div = 4'd0; reg [9:0] a_hold = 10'd0;
+reg signed [17:0] a_lp = 18'sd0, a_dc = 18'sd0;
+reg [15:0] audio = 16'd0;
+wire signed [17:0] a_in = {4'd0, aud, 4'd0};
+wire signed [17:0] a_diff = a_lp - a_dc;
+wire signed [17:0] a_amp = a_diff <<< 2;
+reg [9:0] a_win = 10'd0;
+always @(posedge clk_core) begin
+  a_div <= (a_div == 4'd13) ? 4'd0 : a_div + 4'd1;
+  if (a_div == 4'd0) begin
+    a_lp <= a_lp + ((a_in - a_lp) >>> 3);
+    a_dc <= a_dc + ((a_lp - a_dc) >>> 14);
+  end
+  a_win <= (a_win == 10'd527) ? 10'd0 : a_win + 10'd1;
+  if (a_win == 10'd0)
+    audio <= (a_amp > 18'sd32767) ? 16'h7fff : (a_amp < -18'sd32768) ? 16'h8000 : a_amp[15:0];
+end
 
 // ------------------------------------------------- frame buffer
 wire        wr_en, wr_full;
@@ -328,6 +346,7 @@ end
 // on-screen display (Companion menu), drawn over the final picture
 reg osd_hs_n, osd_vs_n;
 always @(posedge clk_pixel) begin osd_hs_n <= ~(cx == 11'd871); osd_vs_n <= ~(cy == 10'd586); end
+
 wire [5:0] osd_r, osd_g, osd_b;
 osd_u8g2 osd_inst (
   .clk(clk_pixel), .reset(rst_pix),
@@ -353,7 +372,7 @@ gal_scan scan (
 
 // audio: core output is unsigned 16 bit, HDMI wants signed
 reg [15:0] aud_s1, aud_s2;
-always @(posedge clk_pixel) begin aud_s1 <= audio ^ 16'h8000; aud_s2 <= aud_s1; end
+always @(posedge clk_pixel) begin aud_s1 <= audio; aud_s2 <= aud_s1; end
 
 hdmi #(.VIDEO_ID_CODE(65), .VIDEO_WIDE(0), .VIDEO_REFRESH_RATE(60),
     .AUDIO_RATE(48000), .AUDIO_BIT_WIDTH(16),
