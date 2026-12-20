@@ -3,7 +3,8 @@
  * Derived from harbaum/Pacman-TangNano9k tangnano20k/src/top.sv (GPL-3.0).
  * Retrocade changes: pins, no buttons/DualShock; USB pads, DIP switches and
  * reset come from FPGA-Companion over SPI (mcu_spi, hid, sysctrl_arcade).
- * ROMs are still compiled in (Phase A); see ../../docs/PORTING_PACMAN.md.
+ * ROMs are NOT in the bitstream: pacman.rom is loaded from the SD card at run time
+ * (rom_loader + rom_ram), see ../../docs/PORTING_PACMAN.md.
  */
 
 // enable for 16:9 (1024*576) instead of 4:3 (768*576) video
@@ -22,7 +23,12 @@ module top(
   output       tmds_clk_n,
   output       tmds_clk_p,
   output [2:0] tmds_d_n,
-  output [2:0] tmds_d_p
+  output [2:0] tmds_d_p,
+
+  // SD card (ROM image mounted by FPGA-Companion)
+  output       sd_clk,
+  inout        sd_cmd,
+  inout  [3:0] sd_dat
 );
 
 `ifdef WIDE
@@ -55,7 +61,8 @@ wire tmds_clock;
 wire clk_pixel;
 wire clk_pixel_x5;
 
-wire sys_resetn;
+wire sys_resetn;                  // game reset: also held while no ROM is loaded
+wire hdmi_resetn;                 // HDMI/OSD stay alive so the menu can load a ROM
 
 `PLL pll_inst (
         .clkout(clk_pixel_x5), //output clkout
@@ -106,7 +113,7 @@ hdmi #(.VIDEO_ID_CODE(65), .VIDEO_WIDE(`VIDEO_WIDE), .VIDEO_REFRESH_RATE(60),
   .clk_pixel_x5(clk_pixel_x5),
   .clk_pixel(clk_pixel),
   .clk_audio(clk_audio),
-  .reset(!sys_resetn),
+  .reset(!hdmi_resetn),
   .rgb(rgb),
   .audio_sample_word( { audio_out, audio_out} ),
   .tmds(tmds),
@@ -130,50 +137,34 @@ timing timing_i (
 /* -------------------- 4 * 4k main CPU ROM -------------------- */
 
 wire [7:0] dout_rom_6e;
-pacman_6e pacman_6e_inst (
-    .clk(clk_pixel),
-	.reset(!sys_resetn),
-    .ce(mem_en),
-    .oce(1'b1),
-    .ad( addr[11:0] ),
-    .dout(dout_rom_6e)
+rom_ram #(.AW(12), .DW(8), .BASE(16'h0000)) pacman_6e_inst (
+    .clk(clk_pixel), .ce(mem_en), .ad(addr[11:0]), .dout(dout_rom_6e),
+    .dn_wr(dn_wr), .dn_addr(dn_addr_r), .dn_data(dn_data_r)
 );
 
 wire [7:0] dout_rom_6f;
-pacman_6f pacman_6f_inst (
-    .clk(clk_pixel),
-	.reset(!sys_resetn),
-    .ce(mem_en),
-    .oce(1'b1),
-    .ad( addr[11:0] ),
-    .dout(dout_rom_6f)
+rom_ram #(.AW(12), .DW(8), .BASE(16'h1000)) pacman_6f_inst (
+    .clk(clk_pixel), .ce(mem_en), .ad(addr[11:0]), .dout(dout_rom_6f),
+    .dn_wr(dn_wr), .dn_addr(dn_addr_r), .dn_data(dn_data_r)
 );
 
 wire [7:0] dout_rom_6h;
-pacman_6h pacman_6h_inst (
-    .clk(clk_pixel),
-	.reset(!sys_resetn),
-    .ce(mem_en),
-    .oce(1'b1),
-    .ad( addr[11:0] ),
-    .dout(dout_rom_6h)
+rom_ram #(.AW(12), .DW(8), .BASE(16'h2000)) pacman_6h_inst (
+    .clk(clk_pixel), .ce(mem_en), .ad(addr[11:0]), .dout(dout_rom_6h),
+    .dn_wr(dn_wr), .dn_addr(dn_addr_r), .dn_data(dn_data_r)
 );
 
 wire [7:0] dout_rom_6j;
-pacman_6j pacman_6j_inst (
-    .clk(clk_pixel),
-	.reset(!sys_resetn),
-    .ce(mem_en),
-    .oce(1'b1),
-    .ad( addr[11:0] ),
-    .dout(dout_rom_6j)
+rom_ram #(.AW(12), .DW(8), .BASE(16'h3000)) pacman_6j_inst (
+    .clk(clk_pixel), .ce(mem_en), .ad(addr[11:0]), .dout(dout_rom_6j),
+    .dn_wr(dn_wr), .dn_addr(dn_addr_r), .dn_data(dn_data_r)
 );
 
 /* -------------------- FPGA-Companion link (ESP32-S3 over SPI) -------------------- */
 // clk_pixel (47.8 MHz) is the system clock here as well.
 wire mcu_sys_strobe, mcu_hid_strobe, mcu_osd_strobe, mcu_sdc_strobe, mcu_start;
-wire [7:0] mcu_data_out, sys_data_out, hid_data_out;
-wire hid_int;
+wire [7:0] mcu_data_out, sys_data_out, hid_data_out, sdc_data_out;
+wire hid_int, sdc_int;
 wire [7:0] int_ack;
 
 mcu_spi mcu_spi_inst (
@@ -184,7 +175,7 @@ mcu_spi mcu_spi_inst (
   .mcu_osd_strobe(mcu_osd_strobe), .mcu_sdc_strobe(mcu_sdc_strobe),
   .mcu_start(mcu_start),
   .mcu_sys_din(sys_data_out), .mcu_hid_din(hid_data_out),
-  .mcu_osd_din(8'h55), .mcu_sdc_din(8'h00),
+  .mcu_osd_din(8'h55), .mcu_sdc_din(sdc_data_out),
   .mcu_dout(mcu_data_out)
 );
 
@@ -212,11 +203,52 @@ sysctrl_arcade sysctrl_inst (
   .clk(clk_pixel), .reset(!pll_lock),
   .data_in_strobe(mcu_sys_strobe), .data_in_start(mcu_start),
   .data_in(mcu_data_out), .data_out(sys_data_out),
-  .int_out_n(pmod_companion_intn), .int_in({6'd0, hid_int, 1'b0}), .int_ack(int_ack),
+  .int_out_n(pmod_companion_intn), .int_in({4'd0, sdc_int, 1'b0, hid_int, 1'b0}), .int_ack(int_ack),
   .system_reset(system_reset),
   .dip_a(dip_a),
   .scanl(scanl)
 );
+
+/* -------------------- SD card and ROM loader (pacman.rom) -------------------- */
+wire [63:0] sd_img_size;
+wire [7:0]  sd_img_mounted;
+wire [31:0] sd_lba;
+wire        sd_rd, sd_busy, sd_done, sd_en;
+wire [8:0]  sd_addr;
+wire [7:0]  sd_byte;
+
+sd_card #(.CLK_DIV(3'd1)) sd_card_inst (
+  .rstn(pll_lock), .clk(clk_pixel),
+  .sdclk(sd_clk), .sdcmd(sd_cmd), .sddat(sd_dat),
+  .data_strobe(mcu_sdc_strobe), .data_start(mcu_start),
+  .data_in(mcu_data_out), .data_out(sdc_data_out),
+  .irq(sdc_int), .iack(int_ack[3]),
+  .image_size(sd_img_size), .image_mounted(sd_img_mounted),
+  .rstart({7'd0, sd_rd}), .wstart(8'd0), .rsector(sd_lba), .rsrc(),
+  .rbusy(sd_busy), .rdone(sd_done),
+  .inbyte(8'd0), .outen(sd_en), .outaddr(sd_addr), .outbyte(sd_byte)
+);
+
+wire        loading, loaded, dn_toggle;
+wire [15:0] dn_addr;
+wire [7:0]  dn_data;
+rom_loader loader (
+  .clk(clk_pixel), .reset(!pll_lock),
+  .img_mounted(sd_img_mounted[0]), .img_size(sd_img_size[31:0]),
+  .sd_lba(sd_lba), .sd_rd(sd_rd), .sd_busy(sd_busy), .sd_done(sd_done),
+  .sd_en(sd_en), .sd_addr(sd_addr), .sd_data(sd_byte),
+  .loading(loading), .loaded(loaded),
+  .dn_toggle(dn_toggle), .dn_addr(dn_addr), .dn_data(dn_data)
+);
+// same clock domain: turn the toggle into a one cycle write strobe
+reg dn_t_d, dn_wr;
+reg [15:0] dn_addr_r;
+reg [7:0]  dn_data_r;
+always @(posedge clk_pixel) begin
+  dn_t_d <= dn_toggle;
+  dn_wr <= (dn_toggle != dn_t_d);
+  dn_addr_r <= dn_addr; dn_data_r <= dn_data;
+end
 
 
 /* -------------------- scanlines and on-screen menu -------------------- */
@@ -341,23 +373,15 @@ wire [7:0] dout_wave = volume * ((wave[3]?dout_wave_b:dout_wave_a)-4'd7);
 reg audio_rd;
 
 wire [3:0] dout_wave_a;
-prom_82s126_1m prom_82s126_1m_inst (
-    .clk(clk_pixel),
-	.reset(!sys_resetn),
-    .ce(audio_rd),
-    .oce(1'b1),
-    .ad( wave_addr ),
-    .dout(dout_wave_a)
+rom_ram #(.AW(8), .DW(4), .BASE(16'h6120)) prom_82s126_1m_inst (
+    .clk(clk_pixel), .ce(audio_rd), .ad(wave_addr), .dout(dout_wave_a),
+    .dn_wr(dn_wr), .dn_addr(dn_addr_r), .dn_data(dn_data_r)
 );
 
 wire [3:0] dout_wave_b;
-prom_82s126_3m prom_82s126_3m_inst (
-    .clk(clk_pixel),
-	.reset(!sys_resetn),
-    .ce(audio_rd),
-    .oce(1'b1),
-    .ad( wave_addr ),
-    .dout(dout_wave_b)
+rom_ram #(.AW(8), .DW(4), .BASE(16'h6220)) prom_82s126_3m_inst (
+    .clk(clk_pixel), .ce(audio_rd), .ad(wave_addr), .dout(dout_wave_b),
+    .dn_wr(dn_wr), .dn_addr(dn_addr_r), .dn_data(dn_data_r)
 );
 
 reg [9:0] audio_cnt;  // counter to divide system clock down to audio clock
@@ -466,13 +490,25 @@ wire resetPixel;
 
 AsyncMetaRst u_AyncMetaRst_hdmi (
   .clk(clk_pixel), 
-  .rstIn(~(resetn & pll_lock)), 
+  .rstIn(~(resetn & pll_lock & loaded & ~loading)), 
   .rstOut(resetPixel)
 );
 
 Reset_Sync u_Reset_Sync (
   .resetn(sys_resetn),
   .ext_reset(resetPixel),
+  .clk(clk_pixel)
+);
+
+wire resetPixelH;
+AsyncMetaRst u_AyncMetaRst_hdmi_only (
+  .clk(clk_pixel),
+  .rstIn(~(resetn & pll_lock)),
+  .rstOut(resetPixelH)
+);
+Reset_Sync u_Reset_Sync_hdmi (
+  .resetn(hdmi_resetn),
+  .ext_reset(resetPixelH),
   .clk(clk_pixel)
 );
 
@@ -499,7 +535,10 @@ video #(.VIDEO_WIDE(`VIDEO_WIDE)) video_inst (
 
     // input video counters
     .x(cx),
-    .y(cy)
+    .y(cy),
+
+    // ROM download (tile/sprite graphics and colour PROMs)
+    .dn_wr(dn_wr), .dn_addr(dn_addr_r), .dn_data(dn_data_r)
 );
 
 endmodule

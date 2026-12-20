@@ -6,7 +6,7 @@
       <load file="pacman.ini"/>
     </action>
     <action name="ready">
-      <!-- the game runs from power-up; nothing to release -->
+      <!-- the game starts once a .rom is loaded -->
     </action>
     <action name="save">
       <save file="pacman.ini"/>
@@ -23,6 +23,7 @@
   </actions>
 
   <menu label="Pac-Man">
+    <fileselector label="Load ROM:" ext="rom" index="0"/>
     <button label="Reset" action="reset_hide"/>
     <list label="Scanlines:" id="K" default="0">
       <listentry label="Off" value="0"/>

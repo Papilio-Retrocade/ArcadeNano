@@ -14,13 +14,15 @@ foreach f {audio_clock_regeneration_packet.sv audio_info_frame.sv audio_sample_p
 foreach f {T80.vhd T80_ALU.vhd T80_MCode.vhd T80_Pack.vhd T80_Reg.vhd T80sed.vhd} {
   add_file src/T80/$f
 }
-foreach f {pacman_5e pacman_5f pacman_6e pacman_6f pacman_6h pacman_6j 82s123_7f 82s126_1m 82s126_3m 82s126_4a} {
-  add_file src/roms/$f.v
-}
+add_file src/rom_ram.v
+add_file src/rom_loader.sv
 add_file src/misc/mcu_spi.v
 add_file src/misc/hid.v
 add_file src/misc/osd_u8g2.v
 add_file src/misc/sysctrl_arcade.v
+add_file src/misc/sd_card.v
+add_file src/misc/sd_rw.v
+add_file src/misc/sdcmd_ctrl.v
 add_file src/pacman.cst
 add_file src/pacman.sdc
 

@@ -61,3 +61,9 @@ A real fix (Phase B): run the CPU on a lower clock enable domain or pipeline the
 - Sound check, coin/start with a USB pad (A / B / X).
 - OSD overlay (`osd_u8g2.v` + hs/vs from the HDMI counters).
 - Phase B: ROM from `.rom` file via `loader_sd_card.sv` ioctl.
+
+## Phase B: runtime ROM loading (Dec 19 2026)
+
+The ROMs are no longer compiled in. `rom_ram.v` replaces the generated pROM modules; `rom_loader.sv` (same as the other cores) streams `pacman.rom` from the SD card (Companion "Load ROM") into them. Everything runs on clk_pixel, so there is no clock crossing; the game is held in reset until a ROM has loaded, while HDMI and the menu stay up.
+
+`pacman.rom` (25,376 bytes) = pacman.6e, 6f, 6h, 6j, 5e, 5f (4 KB each), then 82s123.7f (32), 82s126.4a, 1m, 3m (256 each). Make it with `scripts/make_pacman_rom.py <folder with the extracted MAME files> pacman.rom`. Checked on the board: attract mode, coin, start, play and sound. The `.bin` now contains no game data and can be released.

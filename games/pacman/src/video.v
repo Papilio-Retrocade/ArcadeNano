@@ -24,7 +24,10 @@ module video #(
 	input [9:0] y,   // 0..1023
     output reg [7:0] r,
     output reg [7:0] g,
-    output reg [7:0] b
+    output reg [7:0] b,
+    input dn_wr,
+    input [15:0] dn_addr,
+    input [7:0] dn_data
 );
 
     // differentiate between X and Y (11 bits vs 10 bits)
@@ -189,40 +192,28 @@ module video #(
     // rom pacman.5f contains the graphics data for the 
     // 16x16 sprites. For each pixel two bits are
     // stored.
-	pacman_5f pacman_5f_inst (
-		.clk(clk),
-		.reset(!resetn),
-        .oce(1'b1),
-        .ce(1'b1),
-        .ad( sprite_addr ),
-        .dout({sprite_pixel_hi, sprite_pixel_lo})
-    );
+	rom_ram #(.AW(12), .DW(8), .BASE(16'h5000)) pacman_5f_inst (
+		.clk(clk), .ce(1'b1), .ad(sprite_addr), .dout({sprite_pixel_hi, sprite_pixel_lo}),
+		.dn_wr(dn_wr), .dn_addr(dn_addr), .dn_data(dn_data)
+	);
 
     // rom pacman.5e contains the graphics data for the
     // 256 8x8 background tiles. For each pixel two bits are
     // stored which are then used to address the tile color
     // map which returns a color index
-	pacman_5e pacman_5e_inst (
-		.clk(clk),
-		.reset(!resetn),
-        .oce(1'b1),
-        .ce(1'b1),
-        .ad( tile_addr ),
-        .dout({tile_pixel_hi, tile_pixel_lo})
-    );
+	rom_ram #(.AW(12), .DW(8), .BASE(16'h4000)) pacman_5e_inst (
+		.clk(clk), .ce(1'b1), .ad(tile_addr), .dout({tile_pixel_hi, tile_pixel_lo}),
+		.dn_wr(dn_wr), .dn_addr(dn_addr), .dn_data(dn_data)
+	);
 
     // prom 82s126.4a contains the tile color map
     // The pixels of each tile can have one of four colors and
     // each tile has a palette_index. The tile color map contains
     // 64 palette entries with four colors each.
-	prom_82s126_4a prom_82s126_4a_inst (
-		.clk(clk),
-		.reset(!resetn),
-        .oce(1'b1),
-        .ce(1'b1),
-        .ad( { palette, pixel } ),
-        .dout(color)
-    );
+	rom_ram #(.AW(8), .DW(4), .BASE(16'h6020)) prom_82s126_4a_inst (
+		.clk(clk), .ce(1'b1), .ad({ palette, pixel }), .dout(color),
+		.dn_wr(dn_wr), .dn_addr(dn_addr), .dn_data(dn_data)
+	);
 
     // Calculate x position of current screen pixel relative to sprite x position
     // These are offset by two to give one cycle to latch the data and
@@ -257,18 +248,16 @@ module video #(
     wire [3:0] final_color = p0?p0: p1?p1: p2?p2: p3?p3: p4?p4: p5?p5: p6?p6: p7?p7: color;
 
     // prom 82s123.7f contains the color table
-	prom_82s123_7f prom_82s123_7f_inst (
-		.clk(clk),
-		.reset(!resetn),
-        .oce(1'b1),
-        .ce(1'b1),
+	rom_ram #(.AW(5), .DW(8), .BASE(16'h6000)) prom_82s123_7f_inst (
+		.clk(clk), .ce(1'b1),
 `ifdef DEBUG
-        .ad( { 1'b0, (x < XSTART+448+16-1)?final_color:sprite_linebuffer[x-(XSTART+448+16-1)] } ),
+		.ad( { 1'b0, (x < XSTART+448+16-1)?final_color:sprite_linebuffer[x-(XSTART+448+16-1)] } ),
 `else
-        .ad( { 1'b0, final_color } ),
+		.ad( { 1'b0, final_color } ),
 `endif
-        .dout(bgr233)
-    );
+		.dout(bgr233),
+		.dn_wr(dn_wr), .dn_addr(dn_addr), .dn_data(dn_data)
+	);
 
 `ifdef DEBUG
     integer i;
