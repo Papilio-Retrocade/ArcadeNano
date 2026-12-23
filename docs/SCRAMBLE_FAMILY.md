@@ -1,4 +1,6 @@
-# Scramble family: Scramble, Amidar, Frogger, Super Cobra (one bitstream)
+# Scramble family: Scramble, Amidar, Frogger, Super Cobra (one core, one bitstream per game)
+
+**SD card (Dec 23 2026):** each game now has its own bitstream built from the same RTL (`scripts/build_scramble_variants.sh`; menu XML in `variants/<game>/menu.xml`). It starts the game from `/roms/arcade/<game>.rom` (`scramble`, `amidar`, `frogger`, `scobra`) and keeps its settings in `arcade-<game>.ini`. The `.rom` is built from `variants/<game>/rom-recipe.json` with `scripts/arcade_rom.py` (part names and CRC32 only; the MAME zips are yours). The text below describes the older single-bitstream flow; the `.rom` format has not changed.
 
 One bitstream (`games/scramble`) runs the Konami/Stern Scramble hardware. The game is chosen by the `.rom` file,
 like picking a cartridge: pick it in the on-screen menu or upload it with `/rom-load`. No ROMs are in this repo.
