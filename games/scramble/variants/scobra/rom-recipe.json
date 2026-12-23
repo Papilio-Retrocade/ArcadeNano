@@ -1,0 +1,123 @@
+{
+ "recipe_version": 1,
+ "game": "scobra",
+ "title": "Super Cobra",
+ "rom_file": "scobra.rom",
+ "size": 65536,
+ "mame_zips": [
+  "scobra"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "epr1265.2c",
+   "crc32": "a0744b3f",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2e",
+   "crc32": "8e7245cd",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr1267.2f",
+   "crc32": "47a4e6fb",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2h",
+   "crc32": "7244f21c",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr1269.2j",
+   "crc32": "e1f8a801",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2l",
+   "crc32": "d52affde",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr1265.2c",
+   "crc32": "a0744b3f",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2e",
+   "crc32": "8e7245cd",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "5c",
+   "crc32": "d4346959",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "5d",
+   "crc32": "cc025d95",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "5e",
+   "crc32": "1628c53f",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "5e",
+   "crc32": "1628c53f",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr1273.5f",
+   "crc32": "a96316d3",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "epr1274.5h",
+   "crc32": "64d113b4",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "82s123.6e",
+   "crc32": "9b87f90d",
+   "size": 32,
+   "repeat": 1
+  }
+ ],
+ "variant_byte": {
+  "offset": 65535,
+  "value": 3
+ },
+ "alternates": [],
+ "notes": "From MiSTer MRA \"Super Cobra.mra\". Variant byte at 0xFFFF = core mod (3). Patches applied after the parts. alternates empty: no other set verified on the board."
+}

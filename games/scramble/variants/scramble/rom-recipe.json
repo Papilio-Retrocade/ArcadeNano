@@ -1,0 +1,180 @@
+{
+ "recipe_version": 1,
+ "game": "scramble",
+ "title": "Scramble",
+ "rom_file": "scramble.rom",
+ "size": 65536,
+ "mame_zips": [
+  "scramble",
+  "scrambles"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "2d",
+   "crc32": "b89207a1",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2e",
+   "crc32": "e9b4b9eb",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2f",
+   "crc32": "a1f14f4c",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2h",
+   "crc32": "591bc0d9",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2j",
+   "crc32": "22f11b6b",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2l",
+   "crc32": "705ffe49",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2m",
+   "crc32": "ea26c35c",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2p",
+   "crc32": "94d8f5e3",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2d",
+   "crc32": "b89207a1",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2e",
+   "crc32": "e9b4b9eb",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2f",
+   "crc32": "a1f14f4c",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2h",
+   "crc32": "591bc0d9",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2j",
+   "crc32": "22f11b6b",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2l",
+   "crc32": "705ffe49",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2m",
+   "crc32": "ea26c35c",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2p",
+   "crc32": "94d8f5e3",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "ot1.5c",
+   "crc32": "bcd297f0",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "ot2.5d",
+   "crc32": "de7912da",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "ot3.5e",
+   "crc32": "ba2fa933",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "ot3.5e",
+   "crc32": "ba2fa933",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "5h",
+   "crc32": "516e029e",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "5f",
+   "crc32": "5f30311a",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "c01s.6e",
+   "crc32": "4e3caeab",
+   "size": 32,
+   "repeat": 1
+  }
+ ],
+ "variant_byte": {
+  "offset": 65535,
+  "value": 0
+ },
+ "alternates": [],
+ "notes": "From MiSTer MRA \"Scramble (Stern, Set 1).mra\". Variant byte at 0xFFFF = core mod (0). Patches applied after the parts. alternates empty: no other set verified on the board."
+}

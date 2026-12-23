@@ -1,0 +1,710 @@
+{
+ "recipe_version": 1,
+ "game": "frogger",
+ "title": "Frogger",
+ "rom_file": "frogger.rom",
+ "size": 65536,
+ "mame_zips": [
+  "frogger",
+  "froggers2"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "frogger.26",
+   "crc32": "597696d6",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "frogger.27",
+   "crc32": "b6e6fcc3",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "frsm3.7",
+   "crc32": "aca22ae0",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr-1015.ic8",
+   "crc32": "bf293a02",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "frogger.26",
+   "crc32": "597696d6",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "frogger.27",
+   "crc32": "b6e6fcc3",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "frsm3.7",
+   "crc32": "aca22ae0",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr-1015.ic8",
+   "crc32": "bf293a02",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr-608.ic32",
+   "crc32": "e8ab0256",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr-609.ic33",
+   "crc32": "7380a48f",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr-610.ic34",
+   "crc32": "31d7eb27",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr-610.ic34",
+   "crc32": "31d7eb27",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "epr-606.ic102",
+   "crc32": "f524ee30",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "epr-607.ic101",
+   "crc32": "05f7d883",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "pr-91.6l",
+   "crc32": "413703bf",
+   "size": 32,
+   "repeat": 1
+  }
+ ],
+ "patches": [
+  {
+   "offset": 4630,
+   "hex": "40"
+  },
+  {
+   "offset": 4638,
+   "hex": "23"
+  },
+  {
+   "offset": 4646,
+   "hex": "60"
+  },
+  {
+   "offset": 4654,
+   "hex": "30"
+  },
+  {
+   "offset": 4662,
+   "hex": "33"
+  },
+  {
+   "offset": 4765,
+   "hex": "06"
+  },
+  {
+   "offset": 4841,
+   "hex": "c3"
+  },
+  {
+   "offset": 4842,
+   "hex": "eb"
+  },
+  {
+   "offset": 4843,
+   "hex": "2f"
+  },
+  {
+   "offset": 4920,
+   "hex": "40"
+  },
+  {
+   "offset": 4928,
+   "hex": "23"
+  },
+  {
+   "offset": 4936,
+   "hex": "60"
+  },
+  {
+   "offset": 4944,
+   "hex": "30"
+  },
+  {
+   "offset": 4952,
+   "hex": "33"
+  },
+  {
+   "offset": 7140,
+   "hex": "c3"
+  },
+  {
+   "offset": 7141,
+   "hex": "d8"
+  },
+  {
+   "offset": 7142,
+   "hex": "2f"
+  },
+  {
+   "offset": 7243,
+   "hex": "df"
+  },
+  {
+   "offset": 7280,
+   "hex": "cd"
+  },
+  {
+   "offset": 7281,
+   "hex": "c9"
+  },
+  {
+   "offset": 7282,
+   "hex": "2d"
+  },
+  {
+   "offset": 7338,
+   "hex": "12"
+  },
+  {
+   "offset": 7375,
+   "hex": "cd"
+  },
+  {
+   "offset": 7376,
+   "hex": "df"
+  },
+  {
+   "offset": 7377,
+   "hex": "2d"
+  },
+  {
+   "offset": 7549,
+   "hex": "97"
+  },
+  {
+   "offset": 7557,
+   "hex": "97"
+  },
+  {
+   "offset": 7568,
+   "hex": "cd"
+  },
+  {
+   "offset": 7569,
+   "hex": "d1"
+  },
+  {
+   "offset": 7570,
+   "hex": "2f"
+  },
+  {
+   "offset": 7571,
+   "hex": "00"
+  },
+  {
+   "offset": 7572,
+   "hex": "00"
+  },
+  {
+   "offset": 7576,
+   "hex": "97"
+  },
+  {
+   "offset": 7649,
+   "hex": "cd"
+  },
+  {
+   "offset": 7650,
+   "hex": "d1"
+  },
+  {
+   "offset": 7651,
+   "hex": "2f"
+  },
+  {
+   "offset": 7652,
+   "hex": "00"
+  },
+  {
+   "offset": 7653,
+   "hex": "00"
+  },
+  {
+   "offset": 7657,
+   "hex": "97"
+  },
+  {
+   "offset": 7730,
+   "hex": "cd"
+  },
+  {
+   "offset": 7731,
+   "hex": "d1"
+  },
+  {
+   "offset": 7732,
+   "hex": "2f"
+  },
+  {
+   "offset": 7733,
+   "hex": "00"
+  },
+  {
+   "offset": 7734,
+   "hex": "00"
+  },
+  {
+   "offset": 7738,
+   "hex": "97"
+  },
+  {
+   "offset": 7811,
+   "hex": "cd"
+  },
+  {
+   "offset": 7812,
+   "hex": "d1"
+  },
+  {
+   "offset": 7813,
+   "hex": "2f"
+  },
+  {
+   "offset": 7814,
+   "hex": "00"
+  },
+  {
+   "offset": 7815,
+   "hex": "00"
+  },
+  {
+   "offset": 7819,
+   "hex": "97"
+  },
+  {
+   "offset": 7892,
+   "hex": "cd"
+  },
+  {
+   "offset": 7893,
+   "hex": "d1"
+  },
+  {
+   "offset": 7894,
+   "hex": "2f"
+  },
+  {
+   "offset": 7895,
+   "hex": "00"
+  },
+  {
+   "offset": 7896,
+   "hex": "00"
+  },
+  {
+   "offset": 7900,
+   "hex": "97"
+  },
+  {
+   "offset": 11721,
+   "hex": "c5"
+  },
+  {
+   "offset": 11722,
+   "hex": "3a"
+  },
+  {
+   "offset": 11723,
+   "hex": "58"
+  },
+  {
+   "offset": 11724,
+   "hex": "82"
+  },
+  {
+   "offset": 11725,
+   "hex": "47"
+  },
+  {
+   "offset": 11726,
+   "hex": "3a"
+  },
+  {
+   "offset": 11727,
+   "hex": "44"
+  },
+  {
+   "offset": 11728,
+   "hex": "80"
+  },
+  {
+   "offset": 11729,
+   "hex": "fe"
+  },
+  {
+   "offset": 11730,
+   "hex": "d1"
+  },
+  {
+   "offset": 11731,
+   "hex": "38"
+  },
+  {
+   "offset": 11732,
+   "hex": "07"
+  },
+  {
+   "offset": 11733,
+   "hex": "47"
+  },
+  {
+   "offset": 11734,
+   "hex": "3e"
+  },
+  {
+   "offset": 11735,
+   "hex": "e2"
+  },
+  {
+   "offset": 11736,
+   "hex": "90"
+  },
+  {
+   "offset": 11737,
+   "hex": "cb"
+  },
+  {
+   "offset": 11738,
+   "hex": "1f"
+  },
+  {
+   "offset": 11739,
+   "hex": "47"
+  },
+  {
+   "offset": 11740,
+   "hex": "78"
+  },
+  {
+   "offset": 11741,
+   "hex": "c1"
+  },
+  {
+   "offset": 11742,
+   "hex": "c9"
+  },
+  {
+   "offset": 11743,
+   "hex": "c5"
+  },
+  {
+   "offset": 11744,
+   "hex": "3a"
+  },
+  {
+   "offset": 11745,
+   "hex": "59"
+  },
+  {
+   "offset": 11746,
+   "hex": "82"
+  },
+  {
+   "offset": 11747,
+   "hex": "47"
+  },
+  {
+   "offset": 11748,
+   "hex": "3a"
+  },
+  {
+   "offset": 11749,
+   "hex": "44"
+  },
+  {
+   "offset": 11750,
+   "hex": "80"
+  },
+  {
+   "offset": 11751,
+   "hex": "fe"
+  },
+  {
+   "offset": 11752,
+   "hex": "20"
+  },
+  {
+   "offset": 11753,
+   "hex": "30"
+  },
+  {
+   "offset": 11754,
+   "hex": "05"
+  },
+  {
+   "offset": 11755,
+   "hex": "d6"
+  },
+  {
+   "offset": 11756,
+   "hex": "0e"
+  },
+  {
+   "offset": 11757,
+   "hex": "cb"
+  },
+  {
+   "offset": 11758,
+   "hex": "1f"
+  },
+  {
+   "offset": 11759,
+   "hex": "47"
+  },
+  {
+   "offset": 11760,
+   "hex": "78"
+  },
+  {
+   "offset": 11761,
+   "hex": "c1"
+  },
+  {
+   "offset": 11762,
+   "hex": "c9"
+  },
+  {
+   "offset": 12241,
+   "hex": "32"
+  },
+  {
+   "offset": 12242,
+   "hex": "3e"
+  },
+  {
+   "offset": 12243,
+   "hex": "81"
+  },
+  {
+   "offset": 12244,
+   "hex": "3a"
+  },
+  {
+   "offset": 12245,
+   "hex": "47"
+  },
+  {
+   "offset": 12246,
+   "hex": "80"
+  },
+  {
+   "offset": 12247,
+   "hex": "c9"
+  },
+  {
+   "offset": 12248,
+   "hex": "3a"
+  },
+  {
+   "offset": 12249,
+   "hex": "51"
+  },
+  {
+   "offset": 12250,
+   "hex": "82"
+  },
+  {
+   "offset": 12251,
+   "hex": "a7"
+  },
+  {
+   "offset": 12252,
+   "hex": "c2"
+  },
+  {
+   "offset": 12253,
+   "hex": "fa"
+  },
+  {
+   "offset": 12254,
+   "hex": "1b"
+  },
+  {
+   "offset": 12255,
+   "hex": "3a"
+  },
+  {
+   "offset": 12256,
+   "hex": "3e"
+  },
+  {
+   "offset": 12257,
+   "hex": "81"
+  },
+  {
+   "offset": 12258,
+   "hex": "b7"
+  },
+  {
+   "offset": 12259,
+   "hex": "ca"
+  },
+  {
+   "offset": 12260,
+   "hex": "ea"
+  },
+  {
+   "offset": 12261,
+   "hex": "1b"
+  },
+  {
+   "offset": 12262,
+   "hex": "af"
+  },
+  {
+   "offset": 12263,
+   "hex": "32"
+  },
+  {
+   "offset": 12264,
+   "hex": "3e"
+  },
+  {
+   "offset": 12265,
+   "hex": "81"
+  },
+  {
+   "offset": 12266,
+   "hex": "c9"
+  },
+  {
+   "offset": 12267,
+   "hex": "21"
+  },
+  {
+   "offset": 12268,
+   "hex": "47"
+  },
+  {
+   "offset": 12269,
+   "hex": "80"
+  },
+  {
+   "offset": 12270,
+   "hex": "7e"
+  },
+  {
+   "offset": 12271,
+   "hex": "fe"
+  },
+  {
+   "offset": 12272,
+   "hex": "80"
+  },
+  {
+   "offset": 12273,
+   "hex": "d8"
+  },
+  {
+   "offset": 12274,
+   "hex": "c3"
+  },
+  {
+   "offset": 12275,
+   "hex": "ec"
+  },
+  {
+   "offset": 12276,
+   "hex": "12"
+  },
+  {
+   "offset": 12277,
+   "hex": "70"
+  },
+  {
+   "offset": 12278,
+   "hex": "68"
+  },
+  {
+   "offset": 12279,
+   "hex": "69"
+  },
+  {
+   "offset": 12280,
+   "hex": "6c"
+  },
+  {
+   "offset": 12281,
+   "hex": "6d"
+  },
+  {
+   "offset": 12282,
+   "hex": "75"
+  },
+  {
+   "offset": 12283,
+   "hex": "72"
+  },
+  {
+   "offset": 12284,
+   "hex": "72"
+  },
+  {
+   "offset": 12285,
+   "hex": "2d"
+  },
+  {
+   "offset": 12286,
+   "hex": "32"
+  },
+  {
+   "offset": 12287,
+   "hex": "30"
+  }
+ ],
+ "variant_byte": {
+  "offset": 65535,
+  "value": 2
+ },
+ "alternates": [],
+ "notes": "From MiSTer MRA \"Frogger (Konami Bugfixed).mra\". Variant byte at 0xFFFF = core mod (2). Patches applied after the parts. alternates empty: no other set verified on the board."
+}

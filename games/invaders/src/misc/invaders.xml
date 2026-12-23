@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Space Invaders on the Papilio Retrocade -->
-<config name="Space Invaders" version="0">
+<!-- Space Invaders on the Papilio Retrocade; ROM from /roms/arcade/invaders.rom on the SD card -->
+<config name="Space Invaders" version="1">
   <actions>
     <action name="init">
-      <load file="invaders.ini"/>
+      <load file="arcade-invaders.ini"/>
     </action>
     <action name="ready">
     </action>
     <action name="save">
-      <save file="invaders.ini"/>
+      <save file="arcade-invaders.ini"/>
     </action>
     <action name="reset">
       <set id="R" value="1"/>
@@ -22,7 +22,7 @@
   </actions>
 
   <menu label="Space Invaders">
-    <fileselector label="Load ROM:" ext="rom" index="0"/>
+    <fileselector label="Load ROM:" ext="rom" index="0" default="/roms/arcade/invaders.rom"/>
     <button label="Reset" action="reset_hide"/>
     <list label="Screen:" id="O" default="1">
       <listentry label="Sideways (as core)" value="0"/>

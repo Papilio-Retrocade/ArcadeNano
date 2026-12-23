@@ -1,5 +1,9 @@
 # gw_sh build for Scramble on the Papilio Retrocade
 # usage (from this directory):  gw_sh build_retrocade.tcl
+# VARIANT (env): scramble | amidar | frogger | scobra. Same core, only the menu XML (name, default .rom, .ini) differs;
+# scripts/build_scramble_variants.sh makes src/misc/scramble_xml.hex from variants/<VARIANT>/menu.xml first.
+set variant scramble
+if {[info exists ::env(VARIANT)]} { set variant $::env(VARIANT) }
 set_device GW2A-LV18PG256C8/I7 -name GW2A-18C
 
 add_file src/top.sv
@@ -31,7 +35,7 @@ add_file src/scramble.cst
 add_file src/scramble.sdc
 
 set_option -synthesis_tool gowinsynthesis
-set_option -output_base_name scramble_retrocade
+set_option -output_base_name ${variant}_retrocade
 set_option -verilog_std sysv2017
 set_option -vhdl_std vhd2008
 set_option -top_module top

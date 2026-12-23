@@ -1,0 +1,100 @@
+{
+ "recipe_version": 1,
+ "game": "galaga",
+ "title": "Galaga",
+ "rom_file": "galaga.rom",
+ "size": 43008,
+ "mame_zips": [
+  "galaga",
+  "namco51",
+  "namco54"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "3200a",
+   "crc32": "3ef0b053",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "3300b",
+   "crc32": "1b280831",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "3400c",
+   "crc32": "16233d33",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "3500d",
+   "crc32": "0aaf5c23",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "3600e",
+   "crc32": "bc556e76",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "3700g",
+   "crc32": "b07f0aa4",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2800l",
+   "crc32": "ad447c80",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2700k",
+   "crc32": "dd6f1afc",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2600j",
+   "crc32": "58b2f47c",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2600j",
+   "crc32": "58b2f47c",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "51xx",
+   "crc32": "c2f57ef8",
+   "size": 1024,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "54xx",
+   "crc32": "ee7357e0",
+   "size": 1024,
+   "repeat": 1
+  }
+ ],
+ "alternates": [],
+ "notes": "Midway set 1 (MRA \"Galaga (Midway, Set 1)\"). Namco 51xx/54xx MCU ROMs come from the namco51 and namco54 zips. No other set verified on the board."
+}

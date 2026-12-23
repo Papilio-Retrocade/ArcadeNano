@@ -1,0 +1,105 @@
+{
+ "recipe_version": 1,
+ "game": "galaxian",
+ "title": "Galaxian",
+ "rom_file": "galaxian.rom",
+ "size": 24608,
+ "mame_zips": [
+  "galaxian"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "galmidw.u",
+   "crc32": "745e2d61",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "galmidw.v",
+   "crc32": "9c999a40",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "galmidw.w",
+   "crc32": "b5894925",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "galmidw.y",
+   "crc32": "6b3ca10b",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "7l",
+   "crc32": "1b933207",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "7l",
+   "crc32": "1b933207",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "7l",
+   "crc32": "1b933207",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "7l",
+   "crc32": "1b933207",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "1h.bin",
+   "crc32": "39fb43a4",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "1h.bin",
+   "crc32": "39fb43a4",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "1k.bin",
+   "crc32": "7e3f56a2",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "1k.bin",
+   "crc32": "7e3f56a2",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "6l.bpr",
+   "crc32": "c3ac9467",
+   "size": 32,
+   "repeat": 1
+  }
+ ],
+ "alternates": [],
+ "notes": "Part names, sizes and CRC32 only. alternates is empty: no other set has been verified on the board."
+}

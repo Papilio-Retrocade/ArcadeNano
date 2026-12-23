@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Galaxian on the Papilio Retrocade -->
-<config name="Galaxian" version="0">
+<!-- Galaxian on the Papilio Retrocade; ROM from /roms/arcade/galaxian.rom on the SD card -->
+<config name="Galaxian" version="1">
   <actions>
     <action name="init">
-      <load file="galaxian.ini"/>
+      <load file="arcade-galaxian.ini"/>
     </action>
     <action name="ready">
     </action>
     <action name="save">
-      <save file="galaxian.ini"/>
+      <save file="arcade-galaxian.ini"/>
     </action>
     <action name="reset">
       <set id="R" value="1"/>
@@ -22,7 +22,7 @@
   </actions>
 
   <menu label="Galaxian">
-    <fileselector label="Load ROM:" ext="rom" index="0"/>
+    <fileselector label="Load ROM:" ext="rom" index="0" default="/roms/arcade/galaxian.rom"/>
     <button label="Reset" action="reset_hide"/>
     <list label="Screen:" id="O" default="1">
       <listentry label="Sideways (as core)" value="0"/>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scramble on the Papilio Retrocade; ROM from /roms/arcade/scramble.rom on the SD card -->
+<config name="Scramble" version="1">
+  <actions>
+    <action name="init">
+      <load file="arcade-scramble.ini"/>
+    </action>
+    <action name="ready">
+    </action>
+    <action name="save">
+      <save file="arcade-scramble.ini"/>
+    </action>
+    <action name="reset">
+      <set id="R" value="1"/>
+      <delay ms="10"/>
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset_hide">
+      <link action="reset"/>
+      <hide/>
+    </action>
+  </actions>
+
+  <menu label="Scramble">
+    <fileselector label="Load ROM:" ext="rom" index="0" default="/roms/arcade/scramble.rom"/>
+    <button label="Reset" action="reset_hide"/>
+    <list label="Screen:" id="O" default="1">
+      <listentry label="Sideways (as core)" value="0"/>
+      <listentry label="Upright (rotated)" value="1"/>
+    </list>
+    <list label="Scanlines:" id="K" default="0">
+      <listentry label="Off" value="0"/>
+      <listentry label="Light" value="1"/>
+      <listentry label="Strong" value="2"/>
+    </list>
+    <list label="Video source:" id="P" default="0">
+      <listentry label="Game" value="0"/>
+      <listentry label="Test pattern" value="1"/>
+    </list>
+    <menu label="DIP switches">
+      <list label="Coinage:" id="C" default="0">
+        <listentry label="1 coin 1 credit" value="0"/>
+        <listentry label="2 coins 1 credit" value="1"/>
+        <listentry label="1 coin 2 credits" value="2"/>
+        <listentry label="1 coin 3 credits" value="3"/>
+        <listentry label="1 coin 4 credits" value="4"/>
+        <listentry label="4 coins 3 credits" value="5"/>
+        <listentry label="Free play (99)" value="6"/>
+      </list>
+      <list label="Lives:" id="L" default="0">
+        <listentry label="3" value="0"/>
+        <listentry label="4" value="1"/>
+        <listentry label="5" value="2"/>
+        <listentry label="255 (cheat)" value="3"/>
+      </list>
+      <list label="Cabinet:" id="J" default="0">
+        <listentry label="Upright" value="0"/>
+        <listentry label="Cocktail" value="1"/>
+      </list>
+      <list label="Amidar bonus:" id="B" default="0">
+        <listentry label="30K 70K" value="0"/>
+        <listentry label="50K 80K" value="1"/>
+      </list>
+      <list label="Cobra continue:" id="T" default="1">
+        <listentry label="No" value="0"/>
+        <listentry label="4 times" value="1"/>
+      </list>
+    </menu>
+    <button label="Save settings" action="save"/>
+  </menu>
+</config>

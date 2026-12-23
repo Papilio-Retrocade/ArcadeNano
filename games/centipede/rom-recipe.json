@@ -1,0 +1,63 @@
+{
+ "recipe_version": 1,
+ "game": "centiped",
+ "title": "Centipede",
+ "rom_file": "centiped.rom",
+ "size": 12544,
+ "mame_zips": [
+  "centiped"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "136001-407.d1",
+   "crc32": "c4d995eb",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "136001-408.e1",
+   "crc32": "bcdebe1b",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "136001-409.fh1",
+   "crc32": "66d7b04a",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "136001-410.j1",
+   "crc32": "33ce4640",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "136001-211.f7",
+   "crc32": "880acfb9",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "136001-212.hj7",
+   "crc32": "b1397029",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "136001-213.p4",
+   "crc32": "6fa3093a",
+   "size": 256,
+   "repeat": 1
+  }
+ ],
+ "alternates": [],
+ "notes": "Part names, sizes and CRC32 only. alternates is empty: no other set has been verified on the board."
+}

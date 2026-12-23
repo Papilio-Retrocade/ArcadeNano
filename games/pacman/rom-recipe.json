@@ -1,0 +1,84 @@
+{
+ "recipe_version": 1,
+ "game": "pacman",
+ "title": "Pac-Man",
+ "rom_file": "pacman.rom",
+ "size": 25376,
+ "mame_zips": [
+  "pacman"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "pacman.6e",
+   "crc32": "c1e6ab10",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "pacman.6f",
+   "crc32": "1a6fb2d4",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "pacman.6h",
+   "crc32": "bcdd1beb",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "pacman.6j",
+   "crc32": "817d94e3",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "pacman.5e",
+   "crc32": "0c944964",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "pacman.5f",
+   "crc32": "958fedf9",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "82s123.7f",
+   "crc32": "2fc650bd",
+   "size": 32,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "82s126.4a",
+   "crc32": "3eb3a8e4",
+   "size": 256,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "82s126.1m",
+   "crc32": "a9cc86bf",
+   "size": 256,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "82s126.3m",
+   "crc32": "77245b66",
+   "size": 256,
+   "repeat": 1
+  }
+ ],
+ "alternates": [],
+ "notes": "Part names, sizes and CRC32 only. alternates is empty: no other set has been verified on the board."
+}

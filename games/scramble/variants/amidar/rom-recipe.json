@@ -1,0 +1,166 @@
+{
+ "recipe_version": 1,
+ "game": "amidar",
+ "title": "Amidar",
+ "rom_file": "amidar.rom",
+ "size": 65536,
+ "mame_zips": [
+  "amidar",
+  "amidars"
+ ],
+ "items": [
+  {
+   "type": "part",
+   "name": "am2d",
+   "crc32": "24b79547",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2e",
+   "crc32": "4c64161e",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2f",
+   "crc32": "b3987a72",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2h",
+   "crc32": "29873461",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2j",
+   "crc32": "0fdd54d8",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2l",
+   "crc32": "5382f7ed",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2m",
+   "crc32": "1d7109e9",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2p",
+   "crc32": "c9163ac6",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2d",
+   "crc32": "24b79547",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2e",
+   "crc32": "4c64161e",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2f",
+   "crc32": "b3987a72",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2h",
+   "crc32": "29873461",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2j",
+   "crc32": "0fdd54d8",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2l",
+   "crc32": "5382f7ed",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2m",
+   "crc32": "1d7109e9",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "am2p",
+   "crc32": "c9163ac6",
+   "size": 2048,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "amidarus.5c",
+   "crc32": "8ca7b750",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "amidarus.5d",
+   "crc32": "9b5bdc0a",
+   "size": 4096,
+   "repeat": 1
+  },
+  {
+   "type": "part",
+   "name": "2716.a5",
+   "crc32": "3029f94f",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "2716.a6",
+   "crc32": "2082ad0a",
+   "size": 2048,
+   "repeat": 4
+  },
+  {
+   "type": "part",
+   "name": "amidar.clr",
+   "crc32": "f940dcc3",
+   "size": 32,
+   "repeat": 1
+  }
+ ],
+ "variant_byte": {
+  "offset": 65535,
+  "value": 1
+ },
+ "alternates": [],
+ "notes": "From MiSTer MRA \"Amidar (Scramble).mra\". Variant byte at 0xFFFF = core mod (1). Patches applied after the parts. alternates empty: no other set verified on the board."
+}

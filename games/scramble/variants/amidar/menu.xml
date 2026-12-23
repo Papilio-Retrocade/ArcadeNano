@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scramble, Amidar, Frogger and Super Cobra on the Papilio Retrocade: the game is chosen by the .rom file -->
-<config name="Scramble games" version="0">
+<!-- Amidar on the Papilio Retrocade; ROM from /roms/arcade/amidar.rom on the SD card -->
+<config name="Amidar" version="1">
   <actions>
     <action name="init">
-      <load file="scrgames.ini"/>
+      <load file="arcade-amidar.ini"/>
     </action>
     <action name="ready">
     </action>
     <action name="save">
-      <save file="scrgames.ini"/>
+      <save file="arcade-amidar.ini"/>
     </action>
     <action name="reset">
       <set id="R" value="1"/>
@@ -21,8 +21,8 @@
     </action>
   </actions>
 
-  <menu label="Scramble games">
-    <fileselector label="Load ROM:" ext="rom" index="0"/>
+  <menu label="Amidar">
+    <fileselector label="Load ROM:" ext="rom" index="0" default="/roms/arcade/amidar.rom"/>
     <button label="Reset" action="reset_hide"/>
     <list label="Screen:" id="O" default="1">
       <listentry label="Sideways (as core)" value="0"/>

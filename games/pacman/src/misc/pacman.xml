@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pac-Man on the Papilio Retrocade -->
-<config name="Pac-Man" version="0">
+<!-- Pac-Man on the Papilio Retrocade; ROM from /roms/arcade/pacman.rom on the SD card -->
+<config name="Pac-Man" version="1">
   <actions>
     <action name="init">
-      <load file="pacman.ini"/>
+      <load file="arcade-pacman.ini"/>
     </action>
     <action name="ready">
       <!-- the game starts once a .rom is loaded -->
     </action>
     <action name="save">
-      <save file="pacman.ini"/>
+      <save file="arcade-pacman.ini"/>
     </action>
     <action name="reset">
       <set id="R" value="1"/>
@@ -23,7 +23,7 @@
   </actions>
 
   <menu label="Pac-Man">
-    <fileselector label="Load ROM:" ext="rom" index="0"/>
+    <fileselector label="Load ROM:" ext="rom" index="0" default="/roms/arcade/pacman.rom"/>
     <button label="Reset" action="reset_hide"/>
     <list label="Scanlines:" id="K" default="0">
       <listentry label="Off" value="0"/>

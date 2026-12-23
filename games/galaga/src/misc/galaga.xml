@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Galaga on the Papilio Retrocade -->
-<config name="Galaga" version="0">
+<!-- Galaga on the Papilio Retrocade; ROM from /roms/arcade/galaga.rom on the SD card -->
+<config name="Galaga" version="1">
   <actions>
     <action name="init">
-      <load file="galaga.ini"/>
+      <load file="arcade-galaga.ini"/>
     </action>
     <action name="ready">
     </action>
     <action name="save">
-      <save file="galaga.ini"/>
+      <save file="arcade-galaga.ini"/>
     </action>
     <action name="reset">
       <set id="R" value="1"/>
@@ -22,7 +22,7 @@
   </actions>
 
   <menu label="Galaga">
-    <fileselector label="Load ROM:" ext="rom" index="0"/>
+    <fileselector label="Load ROM:" ext="rom" index="0" default="/roms/arcade/galaga.rom"/>
     <button label="Reset" action="reset_hide"/>
     <list label="Screen:" id="O" default="0">
       <listentry label="Sideways (as core)" value="0"/>
