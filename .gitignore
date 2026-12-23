@@ -7,3 +7,5 @@ games/*/roms/*
 # Gowin outputs
 impl/
 *.log
+__pycache__/
+*.pyc
